@@ -1,0 +1,400 @@
+# Loot Vacuum (REDscript)
+
+Vacuum up the loot around V without opening every crate and searching every body. Vacuum once with a hotkey, let the robot vacuum pick things up while you walk, or have bodies looted right after a kill. Written from scratch in [REDscript](https://github.com/jac3km4/redscript) and configured in the game's [Mod Settings](https://github.com/jackhumbert/mod_settings) menu.
+
+---
+
+## Features
+
+- One hotkey vacuums up everything in range once.
+- The robot vacuum picks up loot in range while you move and pauses in the situations you choose.
+- Every body the game credits to V, also through quickhacks, grenades or damage over time, is looted right after the kill or non-lethal takedown, together with the weapon it dropped, even without the robot vacuum. Range, line of sight and pause situations don't apply, and a kill is never dropped while it waits.
+- Each source type, each item group, quest and illegal containers, locked and disabled containers, line of sight, height, carry capacity and more can be turned on or off on their own.
+- Only kills, the hotkey and containers entering or leaving the world start any work. The robot vacuum is the only part that repeats, and it stops in menus and loading screens.
+- Gear up to a chosen quality can be sold or disassembled right when it is vacuumed up, and junk can be sold the same way.
+- Gear can be kept as one copy of each item, the best one, counting the inventory and the stash. Weapons that can be dual wielded are kept twice once V has the perk.
+- Food and drinks can be turned into one stack of your choice, for example water, as long as they have exactly the same effect.
+- By default, quest containers stay closed, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
+
+## HUD
+
+**Widget**
+- A small label shows the robot vacuum: **ON**, **PAUSED** when a situation holds it back, or **OFF**.
+- After vacuuming, the number of items vacuumed up appears next to it for a moment.
+- Visibility (always, only with robot vacuum, only when vacuuming, or following another HUD element), position, size, opacity and colors can be set.
+- When following an element, the widget only shows while that element is visible. This works with the minimap, health bar, stamina bar, quest tracker, weapon and ammo, action buttons and crouch indicator, and helps with HUD mods such as **LHUD** that hide some elements depending on the situation.
+- Fades in over 0.4 seconds.
+
+**Info panel**
+- Robot vacuum, the situation that pauses it, bodies waiting to be looted, what triggered the last run, range and height in use, how many results the engine returned and how far the farthest one was, sources found, items taken and left behind, skipped sources with the reason for each, and the carry weight. Meant mainly for testing and troubleshooting.
+
+## Usage
+
+- Press **Home** to vacuum once.
+- Press **Insert** to turn the robot vacuum on or off.
+- Bodies are looted after a kill without pressing anything.
+
+### Hotkeys
+
+| Action | Default |
+| --- | --- |
+| Vacuum Once | Home |
+| Toggle Robot Vacuum | Insert |
+
+Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
+
+### Settings
+
+**Mod Settings > Loot Vacuum**:
+
+| General | Default |
+| --- | --- |
+| Enabled | on |
+
+| Hotkeys | Default |
+| --- | --- |
+| Vacuum Once | Home |
+| Toggle Robot Vacuum | Insert |
+
+| Suction Range | Default |
+| --- | --- |
+| Range | 20 meters |
+| Limit Height | on |
+| &nbsp;&nbsp;&nbsp;&nbsp;Height | 3 meters |
+| Require Line Of Sight | on |
+| &nbsp;&nbsp;&nbsp;&nbsp;Sight Check Starts At | 1.2 meters |
+| Nearest First | on |
+
+| Vacuum After Kill | Default |
+| --- | --- |
+| Vacuum After Kill | on |
+| Vacuum After Non-Lethal Takedown | on |
+| Only Own Kills | on |
+| Delay After Kill | 0.5 seconds |
+| Vacuum Drops Near The Body | on |
+
+| Robot Vacuum | Default |
+| --- | --- |
+| Robot Vacuum After Loading | Off |
+| Interval | 0.3 seconds |
+| Sources Per Run | 5 |
+| Recheck Skipped Sources After | 10 seconds |
+| Turn Off Robot Vacuum In Menus | off |
+| Delay After Menus | 2 seconds |
+
+| Robot Vacuum Pause | Default |
+| --- | --- |
+| Vacuum Once Follows Situations | off |
+| Pause In Combat | on |
+| Pause In Vehicles | on |
+| Pause In Scenes | on |
+| Pause While Seated Or Leaning | on |
+| Pause In Cover | off |
+| Pause While Carrying A Body | off |
+| Pause With Weapon Drawn | off |
+| Pause While Crouching | off |
+| Pause While Hacking | off |
+| Pause As Johnny | on |
+
+| Sources | Default |
+| --- | --- |
+| Items On The Ground | on |
+| Loot Bags | on |
+| Containers | on |
+| Shard Cases And Single Item Containers | on |
+| Dead Bodies | on |
+| Knocked Out Bodies | on |
+| Illegal Containers | on |
+| Quest Containers | off |
+| Locked Containers | off |
+| Disabled Containers | off |
+| Sources With Quest Items | off |
+
+| Items: Gear | Default |
+| --- | --- |
+| Weapons | on |
+| Weapon Mods | on |
+| Clothing | on |
+| Cyberware | on |
+| Quickhacks | on |
+
+| Items: Combat And Consumables | Default |
+| --- | --- |
+| Ammo | on |
+| Grenades | on |
+| Healing Items | on |
+| Food And Drinks | on |
+| Alcohol | on |
+
+| Items: Crafting And Other | Default |
+| --- | --- |
+| Crafting Components | on |
+| Recipes | on |
+| Skill Books | on |
+| Keycards | on |
+| Junk | on |
+| Money | on |
+| Other Items | on |
+
+| Items: Shards | Default |
+| --- | --- |
+| Shards And Readables | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;Read Shards Right Away | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;Show Shard Text | on |
+| &nbsp;&nbsp;&nbsp;&nbsp;Skip Read Shards | on |
+
+| Item Rules | Default |
+| --- | --- |
+| Always Vacuum Iconic | off |
+| Illegal Items | on |
+| Quest Items | off |
+| Skip Hidden Items | on |
+| Respect Carry Capacity | on |
+
+| Minimum Quality | Default |
+| --- | --- |
+| Weapons | Any |
+| Weapon Mods | Any |
+| Clothing | Any |
+| Cyberware | Any |
+| Quickhacks | Any |
+| Crafting Components | Any |
+
+| Upgrades (Experimental) | Default |
+| --- | --- |
+| Weapons | Off |
+| Weapon Mods | Off |
+| Clothing | Off |
+| Cyberware | Off |
+
+| Convert | Default |
+| --- | --- |
+| Drinks | Off |
+| Food | Off |
+
+| Disassemble | Default |
+| --- | --- |
+| Weapons | Never |
+| Weapon Mods | Never |
+| Clothing | Never |
+| Cyberware | Never |
+| Quickhacks | Never |
+| Junk | off |
+
+| Sell | Default |
+| --- | --- |
+| Weapons | Never |
+| Weapon Mods | Never |
+| Clothing | Never |
+| Cyberware | Never |
+| Quickhacks | Never |
+| Food And Drinks | off |
+| Alcohol | off |
+| Junk | off |
+
+| Keep | Default |
+| --- | --- |
+| Weapons | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Weapon Mods | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Clothing | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Cyberware | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Quickhacks | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Food And Drinks | off |
+| Alcohol | off |
+| Junk | off |
+
+| Rule Order | Default |
+| --- | --- |
+| Weapons | Keep > Disassemble > Sell |
+| Weapon Mods | Keep > Disassemble > Sell |
+| Clothing | Keep > Disassemble > Sell |
+| Cyberware | Keep > Disassemble > Sell |
+| Quickhacks | Keep > Disassemble > Sell |
+| Food And Drinks | Keep > Sell |
+| Alcohol | Keep > Sell |
+| Junk | Keep > Disassemble > Sell |
+
+| Mark As Seen | Default |
+| --- | --- |
+| Weapons | Never |
+| Weapon Mods | Never |
+| Clothing | Never |
+| Cyberware | Never |
+| Quickhacks | Never |
+| Ammo | off |
+| Grenades | off |
+| Healing Items | off |
+| Food And Drinks | off |
+| Alcohol | off |
+| Recipes | off |
+| Skill Books | off |
+| Keycards | off |
+| Junk | off |
+| Other Items | off |
+| Iconic Items | off |
+| Quest Items | off |
+
+| Widget | Default |
+| --- | --- |
+| Show Widget | on |
+| Visibility | Only With Robot Vacuum |
+| &nbsp;&nbsp;&nbsp;&nbsp;Followed HUD Element | Action Buttons |
+| Position | Bottom Left |
+| Horizontal Distance | 92 pixels |
+| Vertical Distance | 132 pixels |
+| Size | 60 percent |
+| Opacity | 80 percent |
+| Color Robot Vacuum On | Cyan |
+| Color Paused | Yellow |
+| Color Robot Vacuum Off | Gray |
+| Color Items Vacuumed | Green |
+
+| Notifications | Default |
+| --- | --- |
+| Vacuum Once Summary | off |
+| Robot Vacuum And Kill Summary | off |
+| Robot Vacuum On And Off | on |
+| Carry Capacity Reached | on |
+| Show Error Messages | on |
+
+| Info Panel | Default |
+| --- | --- |
+| Show Info Panel | off |
+| Position | Center Left |
+| Horizontal Distance | 76 pixels |
+| Vertical Distance | 0 pixels |
+| Size | 100 percent |
+| Opacity | 90 percent |
+
+Pause situations only apply to the robot vacuum, vacuum after kill never pauses. Upgrades never change iconic or quest items and never downgrade anything. Items are upgraded and converted first, then Rule Order decides between keeping, disassembling and selling, based on the quality after the upgrade. Selling pays the price shown in the inventory without a vendor, and iconic and quest items are never sold or disassembled. Shards that were read before are always marked as seen. Menus, photo mode and braindances always pause looting.
+
+## Requirements
+
+- [REDscript](https://github.com/jac3km4/redscript)
+- [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl)
+- [Codeware](https://github.com/psiberx/cp2077-codeware)
+- [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader)
+- [Mod Settings](https://github.com/jackhumbert/mod_settings)
+
+## Installation
+
+1. Install all requirements listed above.
+2. Extract the `archive` and `r6` folders into your game directory.
+3. Launch the game.
+
+## Translations
+
+In German the mod is called Loot-Sauger, and the vacuum wordplay is carried over into every language. The texts follow the game language. Each language has its own file in [`localization/`](localization/). Missing texts fall back to English, and languages without a file show English.
+
+| Language | File | Translated by |
+| --- | --- | --- |
+| English | `en-us` | Author |
+| German | `de-de` | Author |
+
+**Contributing**
+
+Every translation can be improved, and new languages are welcome. Copy [`localization/en-us.json`](localization/en-us.json), name the copy after a game language, translate the texts and keep the keys. Keep `{count}` as it is, it is replaced by a number. You can test it in game after building the archive as described in [Building](#building). Feel free to send me the file or open a pull request.
+
+Game languages: `ar-ar`, `cz-cz`, `de-de`, `en-us`, `es-es`, `es-mx`, `fr-fr`, `hu-hu`, `it-it`, `jp-jp`, `kr-kr`, `pl-pl`, `pt-br`, `ru-ru`, `th-th`, `tr-tr`, `ua-ua`, `zh-cn`, `zh-tw`.
+
+## Building
+
+The repository holds everything needed to rebuild the mod. Only the archive is generated. The scripts are used as they are.
+
+### Repository layout
+
+| Path | Content |
+| --- | --- |
+| `src/r6/scripts/LootVacuum/` | [REDscript](https://github.com/jac3km4/redscript) sources, installed as they are. |
+| `src/r6/input/LootVacuum.xml` | [Input Loader](https://github.com/jackhumbert/cyberpunk2077-input-loader) hotkey definitions, installed as it is. |
+| `src/archive/pc/mod/LootVacuum.archive` | Texts, generated by the build script. |
+| `src/archive/pc/mod/LootVacuum.archive.xl` | Generated by the build script, registers the texts with [ArchiveXL](https://github.com/psiberx/cp2077-archive-xl). |
+| `localization/*.json` | All texts, one file per language. |
+| `tools/build_archive.py` | Generates the archive and the `.xl` file. |
+
+### Prerequisites
+
+1. Python 3.10 or newer. Check with `python3 --version` (Windows: `py --version`).
+2. WolvenKit console, the command line edition of [WolvenKit](https://github.com/WolvenKit/WolvenKit). Tested with 9.1.1.
+   - In the [WolvenKit releases](https://github.com/WolvenKit/WolvenKit/releases), pick the download whose name starts with `WolvenKit.Console`, not the WolvenKit app. Unpack it into any folder, for example `C:\Tools\WolvenKit.Console` or `~/Tools/WolvenKit.Console`.
+   - The folder contains `WolvenKit.CLI.exe` (Windows), `WolvenKit.CLI.dll` (any system, started through `dotnet`) and, depending on the release, `WolvenKit.CLI` (Linux).
+   - It needs the **.NET runtime** the release was built for (9.1.1: .NET 10). Check with `dotnet --list-runtimes`, which must list a line `Microsoft.NETCore.App 10.x`. Otherwise install it from [dot.net](https://dotnet.microsoft.com/download).
+   - The game itself is not needed for building.
+
+### Telling the script where WolvenKit is
+
+`tools/build_archive.py` accepts any of the following, either as its argument or in the environment variable `WOLVENKIT_CLI`:
+
+- the WolvenKit console **folder**, from which the script picks `WolvenKit.CLI.exe` on Windows, `WolvenKit.CLI` elsewhere, and falls back to `WolvenKit.CLI.dll`,
+- `WolvenKit.CLI.exe` or `WolvenKit.CLI` directly,
+- `WolvenKit.CLI.dll`, which runs through the `dotnet` command (useful on Linux and macOS when no native executable is included or it does not start).
+
+On Linux, the native executable may lose its executable flag when unpacked. The script then tells you to run `chmod +x <path>/WolvenKit.CLI`.
+
+### Building the archive
+
+Run the script from anywhere. All paths are resolved relative to the repository.
+
+Linux and macOS:
+```
+python3 tools/build_archive.py ~/Tools/WolvenKit.Console
+```
+
+Windows (PowerShell or Command Prompt):
+```
+py tools\build_archive.py C:\Tools\WolvenKit.Console
+```
+
+With the environment variable set once, the argument can be left out:
+```
+export WOLVENKIT_CLI=~/Tools/WolvenKit.Console      # Linux and macOS
+setx WOLVENKIT_CLI C:\Tools\WolvenKit.Console       # Windows, takes effect in new terminals
+python3 tools/build_archive.py
+```
+
+The script then:
+
+1. reads `localization/*.json`, checks that every text key used in `src/r6/scripts` exists in `en-us.json` (it stops otherwise) and warns about unused keys,
+2. converts the texts into game resources with WolvenKit and packs them into `src/archive/pc/mod/LootVacuum.archive`,
+3. writes `src/archive/pc/mod/LootVacuum.archive.xl` with one line per language file.
+
+A successful run ends with `written .../LootVacuum.archive and .../LootVacuum.archive.xl`. WolvenKit prints a warning `Oodle couldn't be loaded` for each conversion. It can be ignored, archives built with it work in game. `python3 tools/build_archive.py --help` lists the options.
+
+### Testing in game
+
+Copy the contents of `src` into the game directory, so that `src/archive` and `src/r6` merge with the game's `archive` and `r6` folders. After deleting or renaming a script, remove the old file from `<GameDir>\r6\scripts\LootVacuum` as well. Compile errors are listed in `<GameDir>\r6\logs\redscript_rCURRENT.log`.
+
+Turn on the info panel while testing. It shows for every run how many sources were skipped and why.
+
+### Making changes
+
+- **Texts:** edit `localization/en-us.json` and rebuild. Scripts reference texts only by key, through `GetLocalizedTextByKey(n"LootVacuum-...")` and the `@runtimeProperty` attributes in `Config.reds`. A new key needs an entry in `en-us.json`, or the build stops.
+- **Settings:** each setting is a field with `@runtimeProperty` attributes in `Config.reds`, with its name and description under `LootVacuum-Setting-<field>` and `LootVacuum-Setting-<field>-Description`.
+- **Item groups:** `LootVacuumLooter.GetGroup` in `Looter.reds` sorts items by tag and by the prefix of their item type, so item types added by game patches still land in a group. A new group needs a value in `LootVacuumItemGroup`, a case in `IsGroupEnabled` and a setting.
+- **Hotkeys:** a key binding property in `Config.reds` must have the same name as the `overridableUI` attribute of its button in `src/r6/input/LootVacuum.xml`.
+
+## Troubleshooting
+
+When reporting issues, please provide:
+
+- Game version and mod version.
+- What you tried to loot and what happened, a screenshot with the info panel on helps a lot.
+- The following log files:
+  ```
+  <GameDir>\r6\logs\redscript_rCURRENT.log
+  <GameDir>\red4ext\logs\input_loader.log
+  ```
+
+## Notes
+
+- Items are moved straight into the inventory, without the pick-up animation.
+- Shards and readables are off by default. When turned on, they can be read right away, so their text is added to the journal as if you had read them yourself.
+- Upgrades are experimental. A raised quality alone doesn't make an item better, even when it shows as legendary, so the mod first looks for the game's own version of the item in the target quality and swaps it in. Only without one is the quality raised, one step lower if a value would get lost. Some items still stay below what they could reach, so this needs more work.
+- Quest items and quest containers are left alone by default, since some quests only move on when you pick things up yourself.
+- Do not use it together with other mods that loot automatically. Both would take the same items.
+- [Mod Settings](https://github.com/jackhumbert/mod_settings) only saves values you changed, in `<GameDir>\red4ext\plugins\mod_settings\user.ini`. Those stay even when a new version changes a default. If something doesn't match this description, reset the settings page to its defaults.

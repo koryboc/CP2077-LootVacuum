@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<bindings>
+	<context name="LootVacuum">
+		<action name="LootVacuum_Once" map="LootVacuum_Once_Button" />
+		<action name="LootVacuum_AutoToggle" map="LootVacuum_AutoToggle_Button" />
+	</context>
+
+	<context name="UIToggles" append="true">
+		<include name="LootVacuum" />
+	</context>
+
+	<mapping name="LootVacuum_Once_Button" type="Button">
+		<button id="IK_Home" overridableUI="lootVacuumOnce" />
+	</mapping>
+	<mapping name="LootVacuum_AutoToggle_Button" type="Button">
+		<button id="IK_Insert" overridableUI="lootVacuumAutoToggle" />
+	</mapping>
+</bindings>

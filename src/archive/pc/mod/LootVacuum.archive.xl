@@ -1,0 +1,4 @@
+localization:
+  onscreens:
+    en-us: lootvacuum\localization\en-us.json
+    de-de: lootvacuum\localization\de-de.json
