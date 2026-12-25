@@ -393,6 +393,7 @@ When reporting issues, please provide:
 ## Notes
 
 - Items are moved straight into the inventory, without the pick-up animation.
+- Heavy weapons that V can only carry in the hands, such as the HMG, are never vacuumed up.
 - Shards and readables are off by default. When turned on, they can be read right away, so their text is added to the journal as if you had read them yourself.
 - Upgrades are experimental. A raised quality alone doesn't make an item better, even when it shows as legendary, so the mod first looks for the game's own version of the item in the target quality and swaps it in. Only without one is the quality raised, one step lower if a value would get lost. Some items still stay below what they could reach, so this needs more work.
 - Quest items and quest containers are left alone by default, since some quests only move on when you pick things up yourself.

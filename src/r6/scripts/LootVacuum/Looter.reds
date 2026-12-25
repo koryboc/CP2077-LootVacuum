@@ -61,6 +61,7 @@ public class LootVacuumReport {
 	public let reasons: array<CName>;
 	public let reasonCounts: array<Int32>;
 	public let seenIDs: array<ItemID>;
+	public let weaponIDs: array<ItemID>;
 	public let skippedIDs: array<EntityID>;
 
 	public func Skip(reason: CName) -> Void {
@@ -321,6 +322,9 @@ public class LootVacuumLooter {
 		if !config.itemIllegal && item.HasTag(n"IllegalItem") {
 			return false;
 		}
+		if item.HasTag(n"HeavyWeapon") || Equals(EquipmentSystem.GetEquipAreaType(item.GetID()), gamedataEquipmentArea.WeaponHeavy) {
+			return false;
+		}
 		if config.alwaysTakeIconic && RPGManager.IsItemIconic(item) {
 			return true;
 		}
@@ -422,6 +426,9 @@ public class LootVacuumLooter {
 			report.left += 1;
 			return false;
 		}
+		if Equals(group, LootVacuumItemGroup.Weapons) {
+			ArrayPush(report.weaponIDs, id);
+		}
 		let convertible = Equals(group, LootVacuumItemGroup.Food) && !protected;
 		let drink = convertible && item.HasTag(n"Drink");
 		let food = convertible && item.HasTag(n"Food");
@@ -431,6 +438,9 @@ public class LootVacuumLooter {
 			return false;
 		}
 		id = LootVacuumUpgrader.Upgrade(player, config, id, group);
+		if Equals(group, LootVacuumItemGroup.Weapons) && !ArrayContains(report.weaponIDs, id) {
+			ArrayPush(report.weaponIDs, id);
+		}
 		if drink || food {
 			id = this.m_converter.Convert(player, id, drink);
 		}

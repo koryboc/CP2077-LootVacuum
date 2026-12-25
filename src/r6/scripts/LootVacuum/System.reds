@@ -74,6 +74,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private let m_lootedFarthest: Float;
 	private let m_lootedFarthestKill: Float;
 	private let m_seenIDs: array<ItemID>;
+	private let m_vacuumedWeapons: array<ItemID>;
 	private let m_skippedIDs: array<EntityID>;
 	private let m_skippedUntil: array<Float>;
 	private let m_hudPolling: Bool;
@@ -210,6 +211,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		this.m_lootedFarthest = 0.0;
 		this.m_lootedFarthestKill = 0.0;
 		ArrayClear(this.m_seenIDs);
+		ArrayClear(this.m_vacuumedWeapons);
 		ArrayClear(this.m_skippedIDs);
 		ArrayClear(this.m_skippedUntil);
 	}
@@ -321,6 +323,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 			case LootVacuumTimerKind.LootedEnd:
 				this.m_looted = false;
 				ArrayClear(this.m_seenIDs);
+				ArrayClear(this.m_vacuumedWeapons);
 				this.RefreshHud();
 				break;
 		}
@@ -647,6 +650,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 		for id in report.seenIDs {
 			ArrayPush(this.m_seenIDs, id);
 		}
+		for id in report.weaponIDs {
+			ArrayPush(this.m_vacuumedWeapons, id);
+		}
 		if Equals(report.triggerKey, n"LootVacuum-Trigger-Kill") {
 			this.m_lootedFarthestKill = MaxF(this.m_lootedFarthestKill, report.lootedFarthest);
 		} else {
@@ -675,6 +681,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 		this.RefreshHud();
 	}
+
+	public func IsVacuumedWeapon(id: ItemID) -> Bool = ArrayContains(this.m_vacuumedWeapons, id);
 
 	public func ConsumeSeen(id: ItemID) -> Bool {
 		let i = 0;
@@ -943,4 +951,22 @@ private func OnInventoryItemAdded(request: ref<UIScriptableSystemInventoryAddIte
 		return;
 	}
 	wrappedMethod(request);
+}
+
+@wrapMethod(EquipmentSystemPlayerData)
+public func OnDrawItemRequest(request: ref<DrawItemRequest>) -> Void {
+	let system = LootVacuumSystem.Get(this.m_owner.GetGame());
+	if IsDefined(system) && system.IsVacuumedWeapon(request.itemID) {
+		return;
+	}
+	wrappedMethod(request);
+}
+
+@wrapMethod(EquipmentSystemPlayerData)
+private func EquipWeapon(itemID: ItemID, opt blockActiveSlotsUpdate: Bool, opt forceEquipWeapon: Bool) -> Void {
+	let system = LootVacuumSystem.Get(this.m_owner.GetGame());
+	if IsDefined(system) && system.IsVacuumedWeapon(itemID) {
+		return;
+	}
+	wrappedMethod(itemID, blockActiveSlotsUpdate, forceEquipWeapon);
 }
