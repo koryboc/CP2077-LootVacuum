@@ -548,6 +548,16 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-SourceProtection")
 	@runtimeProperty("ModSettings.category.order", "7")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-objectiveDistance")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-objectiveDistance-Description")
+	@runtimeProperty("ModSettings.step", "0.5")
+	@runtimeProperty("ModSettings.min", "0.0")
+	@runtimeProperty("ModSettings.max", "200.0")
+	public let objectiveDistance: Float = 2.0;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-SourceProtection")
+	@runtimeProperty("ModSettings.category.order", "7")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-activitySiteDistance")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-activitySiteDistance-Description")
 	@runtimeProperty("ModSettings.step", "0.5")

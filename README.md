@@ -114,6 +114,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Quest Flagged Containers | off |
 | Sources With Quest Items | off |
 | Sources Near Quest Markers | off |
+| Protect Active Objectives | 2 meters |
 | Protect Side Activities | 1.5 meters |
 | Airdrops | off |
 | Illegal Containers | on |

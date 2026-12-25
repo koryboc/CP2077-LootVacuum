@@ -98,6 +98,8 @@ public class LootVacuumLooter {
 	private let m_questPositions: array<Vector4>;
 	private let m_activityPositions: array<Vector4>;
 	private let m_holderIDs: array<EntityID>;
+	private let m_objectivePositions: array<Vector4>;
+	private let m_objectivesRead: Float;
 	private let m_holderPositions: array<Vector4>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
@@ -108,6 +110,7 @@ public class LootVacuumLooter {
 		this.ReadWeight(player);
 		this.m_converter.Refresh(config);
 		this.ReadSites(player, config, query);
+		this.ReadObjectives(player, config, query);
 
 		let candidates: array<wref<GameObject>>;
 		let distances: array<Float>;
@@ -199,6 +202,9 @@ public class LootVacuumLooter {
 		if !this.m_config.lootQuestMarked && this.IsQuestSite(source) {
 			return n"LootVacuum-Reason-QuestSite";
 		}
+		if this.m_config.objectiveDistance > 0.0 && LootVacuumLooter.IsNear(this.m_objectivePositions, source.GetWorldPosition(), this.m_config.objectiveDistance) {
+			return n"LootVacuum-Reason-Objective";
+		}
 		if this.m_config.activitySiteDistance > 0.0 && this.IsActivitySite(source) {
 			return n"LootVacuum-Reason-ActivitySite";
 		}
@@ -288,6 +294,47 @@ public class LootVacuumLooter {
 		}
 	}
 
+	private func ReadObjectives(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
+		if config.objectiveDistance <= 0.0 || query.trusted {
+			ArrayClear(this.m_objectivePositions);
+			return;
+		}
+		let now = EngineTime.ToFloat(GameInstance.GetSimTime(player.GetGame()));
+		if this.m_objectivesRead > 0.0 && now >= this.m_objectivesRead && now - this.m_objectivesRead < 2.0 {
+			return;
+		}
+		this.m_objectivesRead = now;
+		ArrayClear(this.m_objectivePositions);
+		let journal = GameInstance.GetJournalManager(player.GetGame());
+		let mappins = GameInstance.GetMappinSystem(player.GetGame());
+		let filter: JournalRequestStateFilter;
+		filter.active = true;
+		let context: JournalRequestContext;
+		context.stateFilter = filter;
+		let quests: array<wref<JournalEntry>>;
+		journal.GetQuests(context, quests);
+		for quest in quests {
+			let phases: array<wref<JournalEntry>>;
+			journal.GetChildren(quest, filter, phases);
+			for phase in phases {
+				let objectives: array<wref<JournalEntry>>;
+				journal.GetChildren(phase, filter, objectives);
+				for objective in objectives {
+					if IsDefined(objective as JournalQuestObjective) {
+						let positions: array<Vector3>;
+						if mappins.GetQuestMappinPositionsByObjective(Cast<Uint32>(journal.GetEntryHash(objective)), positions) {
+							for position in positions {
+								if AbsF(position.X) > 1.0 || AbsF(position.Y) > 1.0 {
+									ArrayPush(this.m_objectivePositions, Vector4.Vector3To4(position));
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
 	private func ReadQuestHolders(transactions: ref<TransactionSystem>, candidates: array<wref<GameObject>>, query: ref<LootVacuumQuery>) -> Void {
 		ArrayClear(this.m_holderIDs);
 		ArrayClear(this.m_holderPositions);
@@ -306,26 +353,15 @@ public class LootVacuumLooter {
 		}
 	}
 
-	private func IsActivitySite(source: ref<GameObject>) -> Bool {
-		let position = source.GetWorldPosition();
-		let limit = this.m_config.activitySiteDistance * this.m_config.activitySiteDistance;
-		for marker in this.m_activityPositions {
-			if Vector4.DistanceSquared(marker, position) <= limit {
-				return true;
-			}
-		}
-		return false;
-	}
+	private func IsActivitySite(source: ref<GameObject>) -> Bool = LootVacuumLooter.IsNear(this.m_activityPositions, source.GetWorldPosition(), this.m_config.activitySiteDistance);
 
 	private func IsQuestSite(source: ref<GameObject>) -> Bool {
 		if LootVacuumLooter.ContainsID(this.m_questIDs, source.GetEntityID()) {
 			return true;
 		}
 		let position = source.GetWorldPosition();
-		for marker in this.m_questPositions {
-			if Vector4.DistanceSquared(marker, position) <= 1.0 {
-				return true;
-			}
+		if LootVacuumLooter.IsNear(this.m_questPositions, position, 1.0) {
+			return true;
 		}
 		let id = source.GetEntityID();
 		let i = 0;
@@ -730,6 +766,16 @@ public class LootVacuumLooter {
 			default:
 				return false;
 		}
+	}
+
+	private static func IsNear(positions: array<Vector4>, position: Vector4, distance: Float) -> Bool {
+		let limit = distance * distance;
+		for marker in positions {
+			if Vector4.DistanceSquared(marker, position) <= limit {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool {
