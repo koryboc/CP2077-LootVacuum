@@ -70,7 +70,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Vacuum After Kill | Default |
 | --- | --- |
 | Vacuum After Kill | on |
-| Vacuum After Non-Lethal Takedown | on |
+| Vacuum After Takedown | on |
 | Only Own Kills | on |
 | Delay After Kill | 0.5 seconds |
 | Vacuum Drops Near The Body | on |
@@ -80,7 +80,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Robot Vacuum After Loading | Off |
 | Interval | 0.3 seconds |
 | Sources Per Run | 5 |
-| Recheck Skipped Sources After | 10 seconds |
+| Recheck After | 10 seconds |
 | Turn Off Robot Vacuum In Menus | off |
 
 | Robot Vacuum Pause | Default |
@@ -104,7 +104,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Items On The Ground | on |
 | Loot Bags | on |
 | Containers | on |
-| Shard Cases And Single Item Containers | on |
+| Shard Cases And Single Containers | on |
 | Dead Bodies | on |
 | Knocked Out Bodies | on |
 | Crowd Bodies | off |
@@ -114,7 +114,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Quest Flagged Containers | off |
 | Sources At Quest Markers | off |
 | Sources With Quest Items | off |
-| Activity Site Distance | 1 meter |
+| Activity Distance | 1 meter |
 | Airdrops | off |
 | Illegal Containers | on |
 | Locked Containers | off |
@@ -270,8 +270,8 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 
 | Notifications | Default |
 | --- | --- |
-| Vacuum Once Summary | off |
-| Robot Vacuum And Kill Summary | off |
+| After Vacuum Once | off |
+| After Robot Vacuum And Kills | off |
 | Robot Vacuum On And Off | on |
 | Carry Capacity Reached | on |
 | Show Error Messages | on |
