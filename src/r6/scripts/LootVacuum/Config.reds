@@ -170,6 +170,12 @@ enum LootVacuumKeepSellOrder {
 	SellKeep = 1
 }
 
+enum LootVacuumIconicRule {
+	Never = 0,
+	FollowRules = 1,
+	Always = 2
+}
+
 enum LootVacuumHudElement {
 	Minimap = 0,
 	HealthBar = 1,
@@ -699,9 +705,12 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-ItemRules")
 	@runtimeProperty("ModSettings.category.order", "11")
-	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-alwaysTakeIconic")
-	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-alwaysTakeIconic-Description")
-	public let alwaysTakeIconic: Bool = false;
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-vacuumIconic")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-vacuumIconic-Description")
+	@runtimeProperty("ModSettings.displayValues.Never", "LootVacuum-Value-IconicRule-Never")
+	@runtimeProperty("ModSettings.displayValues.FollowRules", "LootVacuum-Value-IconicRule-FollowRules")
+	@runtimeProperty("ModSettings.displayValues.Always", "LootVacuum-Value-IconicRule-Always")
+	public let vacuumIconic: LootVacuumIconicRule = LootVacuumIconicRule.Never;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-ItemRules")

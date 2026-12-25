@@ -366,8 +366,8 @@ public class LootVacuumLooter {
 		if item.HasTag(n"HeavyWeapon") || Equals(EquipmentSystem.GetEquipAreaType(item.GetID()), gamedataEquipmentArea.WeaponHeavy) {
 			return false;
 		}
-		if config.alwaysTakeIconic && RPGManager.IsItemIconic(item) {
-			return true;
+		if RPGManager.IsItemIconic(item) && NotEquals(config.vacuumIconic, LootVacuumIconicRule.FollowRules) {
+			return Equals(config.vacuumIconic, LootVacuumIconicRule.Always);
 		}
 		if !this.IsGroupEnabled(group) {
 			return false;

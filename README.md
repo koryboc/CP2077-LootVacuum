@@ -14,7 +14,7 @@ Vacuum up the loot around V without opening every crate and searching every body
 - Gear up to a chosen quality can be sold or disassembled right when it is vacuumed up, and junk can be sold the same way.
 - Gear can be kept as one copy of each item, the best one, counting the inventory and the stash. Weapons that can be dual wielded are kept twice once V has the perk.
 - Food and drinks can be turned into one stack of your choice, for example water, as long as they have exactly the same effect.
-- By default, quest containers stay closed, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
+- By default, quest containers stay closed, iconic items are left where they are, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
 
 ## HUD
 
@@ -149,7 +149,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 
 | Item Rules | Default |
 | --- | --- |
-| Always Vacuum Iconic | off |
+| Vacuum Iconic | Never |
 | Illegal Items | on |
 | Quest Items | off |
 | Skip Hidden Items | on |
