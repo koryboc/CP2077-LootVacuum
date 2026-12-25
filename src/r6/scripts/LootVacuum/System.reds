@@ -68,7 +68,17 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private let m_killIDs: array<EntityID>;
 	private let m_killDelays: array<DelayID>;
 	private let m_pauseKey: CName;
-	private let m_lastReport: ref<LootVacuumReport>;
+	private let m_runs: array<ref<LootVacuumReport>>;
+	private let m_runCount: Int32;
+	private let m_pinnedRun: Int32;
+	private let m_pinBase: Int32;
+	private let m_totals: ref<LootVacuumReport>;
+	private let m_totalsVersion: Int32;
+	private let m_inspection: ref<LootVacuumInspection>;
+	private let m_inspectID: EntityID;
+	private let m_inspectTime: Float;
+	private let m_trackedEntry: wref<JournalEntry>;
+	private let m_trackedTitle: String;
 	private let m_looted: Bool;
 	private let m_lootedCount: Int32;
 	private let m_lootedFarthest: Float;
@@ -94,6 +104,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		this.m_hud = new LootVacuumHud();
 		this.m_looter = new LootVacuumLooter();
 		this.m_looter.Initialize();
+		this.m_totals = new LootVacuumReport();
 		ArrayResize(this.m_timerIDs, 4);
 		ArrayResize(this.m_timerDelays, 4);
 		ArrayResize(this.m_timerPending, 4);
@@ -116,6 +127,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 		if previous.range != this.m_config.range || NotEquals(previous.limitHeight, this.m_config.limitHeight) || previous.height != this.m_config.height {
 			this.m_lootedFarthest = 0.0;
 		}
+		this.m_totalsVersion += 1;
+		this.TrimRuns();
 		if !this.m_config.enabled {
 			this.Cancel(LootVacuumTimerKind.Auto);
 			this.CancelKills();
@@ -128,6 +141,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 	public func OnPlayerAttached(player: ref<PlayerPuppet>) -> Void {
 		player.RegisterInputListener(this, n"LootVacuum_Once");
 		player.RegisterInputListener(this, n"LootVacuum_AutoToggle");
+		player.RegisterInputListener(this, n"LootVacuum_PreviousRun");
+		player.RegisterInputListener(this, n"LootVacuum_NextRun");
+		player.RegisterInputListener(this, n"LootVacuum_ResetCounters");
 
 		let blackboards = GameInstance.GetBlackboardSystem(this.GetGameInstance());
 		let ui = blackboards.Get(GetAllBlackboardDefs().UI_System);
@@ -206,10 +222,14 @@ public class LootVacuumSystem extends ScriptableSystem {
 		this.m_ready = false;
 		this.CancelKills();
 		this.m_pauseKey = n"";
-		this.m_lastReport = null;
 		this.m_looted = false;
-		this.m_lootedFarthest = 0.0;
-		this.m_lootedFarthestKill = 0.0;
+		ArrayClear(this.m_runs);
+		this.m_runCount = 0;
+		this.m_pinnedRun = 0;
+		this.m_inspection = null;
+		this.m_trackedEntry = null;
+		this.m_trackedTitle = "";
+		this.ResetCounters();
 		ArrayClear(this.m_seenIDs);
 		ArrayClear(this.m_vacuumedWeapons);
 		ArrayClear(this.m_skippedIDs);
@@ -362,8 +382,72 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.VacuumOnce();
 		} else if Equals(name, n"LootVacuum_AutoToggle") {
 			this.SetAuto(!this.m_auto, true);
+		} else if this.m_config.panelEnabled {
+			if Equals(name, n"LootVacuum_PreviousRun") {
+				this.PageRun(-1);
+			} else if Equals(name, n"LootVacuum_NextRun") {
+				this.PageRun(1);
+			} else if Equals(name, n"LootVacuum_ResetCounters") {
+				this.ResetCounters();
+				this.RefreshHud();
+			}
 		}
 		return false;
+	}
+
+	private func PageRun(step: Int32) -> Void {
+		let count = ArraySize(this.m_runs);
+		if count == 0 {
+			return;
+		}
+		let index = this.SelectedRun();
+		if step > 0 && (this.m_pinnedRun == 0 || index >= count - 1) {
+			this.m_pinnedRun = 0;
+		} else {
+			index = Max(0, Min(count - 1, index + step));
+			this.m_pinnedRun = this.m_runs[index].run;
+			this.m_pinBase = this.m_runCount;
+		}
+		this.RefreshHud();
+	}
+
+	private func SelectedRun() -> Int32 {
+		let index = this.m_pinnedRun > 0 ? this.FindRun(this.m_pinnedRun) : -1;
+		return index >= 0 ? index : ArraySize(this.m_runs) - 1;
+	}
+
+	private func FindRun(run: Int32) -> Int32 {
+		let i = 0;
+		while i < ArraySize(this.m_runs) {
+			if this.m_runs[i].run == run {
+				return i;
+			}
+			i += 1;
+		}
+		return -1;
+	}
+
+	private func RecordRun(report: ref<LootVacuumReport>) -> Void {
+		this.m_runCount += 1;
+		report.run = this.m_runCount;
+		ArrayPush(this.m_runs, report);
+		this.TrimRuns();
+	}
+
+	private func TrimRuns() -> Void {
+		while ArraySize(this.m_runs) > Max(1, this.m_config.panelRuns) {
+			ArrayErase(this.m_runs, 0);
+		}
+		if this.m_pinnedRun > 0 && this.FindRun(this.m_pinnedRun) < 0 {
+			this.m_pinnedRun = 0;
+		}
+	}
+
+	private func ResetCounters() -> Void {
+		this.m_totals = new LootVacuumReport();
+		this.m_totalsVersion += 1;
+		this.m_lootedFarthest = 0.0;
+		this.m_lootedFarthestKill = 0.0;
 	}
 
 	protected cb func OnMenuChanged(inMenu: Bool) -> Bool {
@@ -603,7 +687,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		return sources;
 	}
 
-	private func RunVacuum(player: ref<PlayerPuppet>, triggerKey: CName, summary: Bool, auto: Bool) -> ref<LootVacuumReport> {
+	private func BuildQuery(player: ref<PlayerPuppet>) -> ref<LootVacuumQuery> {
 		let config = this.m_config;
 		let query = new LootVacuumQuery();
 		query.center = player.GetWorldPosition();
@@ -613,8 +697,14 @@ public class LootVacuumSystem extends ScriptableSystem {
 		query.view = Equals(config.wallsAndView, LootVacuumSightRule.ViewAndWalls);
 		query.sightOffset = config.sightOffset;
 		query.checkKind = true;
-		query.maxSources = auto ? config.autoMaxSources : 0;
 		query.nearestFirst = config.nearestFirst;
+		return query;
+	}
+
+	private func RunVacuum(player: ref<PlayerPuppet>, triggerKey: CName, summary: Bool, auto: Bool) -> ref<LootVacuumReport> {
+		let config = this.m_config;
+		let query = this.BuildQuery(player);
+		query.maxSources = auto ? config.autoMaxSources : 0;
 		if auto && config.autoRecheckDelay > 0 {
 			this.PruneSkipped();
 			query.skipIDs = this.m_skippedIDs;
@@ -654,9 +744,11 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 	private func FinishReport(report: ref<LootVacuumReport>, summary: Bool) -> Void {
 		let config = this.m_config;
-		if report.items > 0 || report.skipped > 0 || report.left > 0 {
-			this.m_lastReport = report;
+		if !report.IsEmpty() {
+			this.RecordRun(report);
+			this.m_totals.Add(report);
 		}
+		this.m_totalsVersion += 1;
 		for id in report.seenIDs {
 			ArrayPush(this.m_seenIDs, id);
 		}
@@ -878,8 +970,17 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 
 		if showPanel {
+			let selected = this.SelectedRun();
 			state.pendingKills = ArraySize(this.m_killIDs);
-			state.report = this.m_lastReport;
+			state.report = selected >= 0 ? this.m_runs[selected] : null;
+			state.runIndex = selected + 1;
+			state.runTotal = ArraySize(this.m_runs);
+			state.pinned = this.m_pinnedRun > 0;
+			state.newRuns = this.m_runCount - this.m_pinBase;
+			state.totals = this.m_totals;
+			state.totalsVersion = this.m_totalsVersion;
+			state.trackedQuest = this.TrackedQuest();
+			state.inspection = this.Inspect(player);
 			state.range = config.range;
 			state.lootedFarthest = this.m_lootedFarthest;
 			state.lootedFarthestKill = this.m_lootedFarthestKill;
@@ -890,6 +991,40 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 		this.m_hud.SetVisible(showWidget, showPanel);
 		this.m_hud.Update(state);
+	}
+
+	private func Inspect(player: ref<PlayerPuppet>) -> ref<LootVacuumInspection> {
+		let target = GameInstance.GetTargetingSystem(this.GetGameInstance()).GetLookAtObject(player, false, false);
+		if !LootVacuumLooter.IsLootSource(target) {
+			this.m_inspection = null;
+			return null;
+		}
+		let now = this.Now();
+		let id = target.GetEntityID();
+		if IsDefined(this.m_inspection) && Equals(id, this.m_inspectID) && now >= this.m_inspectTime && now - this.m_inspectTime < 0.5 {
+			return this.m_inspection;
+		}
+		this.m_inspectID = id;
+		this.m_inspectTime = now;
+		let reach = Vector4.Distance(player.GetWorldPosition(), target.GetWorldPosition()) + this.m_config.questItemDistance;
+		this.m_inspection = this.m_looter.Inspect(player, this.m_config, target, this.FindSources(player, reach), this.BuildQuery(player));
+		return this.m_inspection;
+	}
+
+	private func TrackedQuest() -> String {
+		let journal = GameInstance.GetJournalManager(this.GetGameInstance());
+		let tracked = journal.GetTrackedEntry();
+		if tracked == this.m_trackedEntry {
+			return this.m_trackedTitle;
+		}
+		this.m_trackedEntry = tracked;
+		let entry = tracked;
+		while IsDefined(entry) && !IsDefined(entry as JournalQuest) {
+			entry = journal.GetParentEntry(entry);
+		}
+		let quest = entry as JournalQuest;
+		this.m_trackedTitle = IsDefined(quest) ? GetLocalizedText(quest.GetTitle(journal)) : "";
+		return this.m_trackedTitle;
 	}
 
 	private func Error(msg: String) -> Void {

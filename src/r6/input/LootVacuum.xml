@@ -3,6 +3,9 @@
 	<context name="LootVacuum">
 		<action name="LootVacuum_Once" map="LootVacuum_Once_Button" />
 		<action name="LootVacuum_AutoToggle" map="LootVacuum_AutoToggle_Button" />
+		<action name="LootVacuum_PreviousRun" map="LootVacuum_PreviousRun_Button" />
+		<action name="LootVacuum_NextRun" map="LootVacuum_NextRun_Button" />
+		<action name="LootVacuum_ResetCounters" map="LootVacuum_ResetCounters_Button" />
 	</context>
 
 	<context name="UIToggles" append="true">
@@ -14,5 +17,14 @@
 	</mapping>
 	<mapping name="LootVacuum_AutoToggle_Button" type="Button">
 		<button id="IK_Insert" overridableUI="lootVacuumAutoToggle" />
+	</mapping>
+	<mapping name="LootVacuum_PreviousRun_Button" type="Button">
+		<button id="IK_PageUp" overridableUI="lootVacuumPreviousRun" />
+	</mapping>
+	<mapping name="LootVacuum_NextRun_Button" type="Button">
+		<button id="IK_PageDown" overridableUI="lootVacuumNextRun" />
+	</mapping>
+	<mapping name="LootVacuum_ResetCounters_Button" type="Button">
+		<button id="IK_End" overridableUI="lootVacuumResetCounters" />
 	</mapping>
 </bindings>

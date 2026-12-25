@@ -8,6 +8,14 @@ public class LootVacuumHudState {
 	public let lootedCount: Int32;
 	public let pendingKills: Int32;
 	public let report: ref<LootVacuumReport>;
+	public let runIndex: Int32;
+	public let runTotal: Int32;
+	public let pinned: Bool;
+	public let newRuns: Int32;
+	public let totals: ref<LootVacuumReport>;
+	public let totalsVersion: Int32;
+	public let trackedQuest: String;
+	public let inspection: ref<LootVacuumInspection>;
 	public let range: Float;
 	public let lootedFarthest: Float;
 	public let lootedFarthestKill: Float;
@@ -35,6 +43,23 @@ public class LootVacuumHud {
 	private let m_labels: array<ref<inkText>>;
 	private let m_values: array<ref<inkText>>;
 	private let m_panelReport: ref<LootVacuumReport>;
+	private let m_panelRunKey: String;
+	private let m_panelVersion: Int32;
+	private let m_panelInspection: ref<LootVacuumInspection>;
+	private let m_statusRow: Int32;
+	private let m_targetRow: Int32;
+	private let m_totalsRow: Int32;
+	private let m_runRow: Int32;
+	private let m_labelPanel: ref<inkVerticalPanel>;
+	private let m_valuePanel: ref<inkVerticalPanel>;
+	private let m_valueColor: HDRColor;
+	private let m_showSold: Bool;
+	private let m_showDisassembled: Bool;
+	private let m_showConverted: Bool;
+	private let m_showUpgraded: Bool;
+	private let m_showLeft: Bool;
+	private let m_showKills: Bool;
+	private let m_showQuest: Bool;
 	private let m_textNone: String;
 	private let m_textOn: String;
 	private let m_textOff: String;
@@ -64,6 +89,16 @@ public class LootVacuumHud {
 		this.m_panelScale = this.m_screenScale * MaxF(0.1, Cast<Float>(config.panelSize) / 100.0);
 		this.m_stateColor = -1;
 		this.m_panelReport = null;
+		this.m_panelRunKey = "";
+		this.m_panelVersion = -1;
+		this.m_panelInspection = null;
+		this.m_showSold = config.CanSell();
+		this.m_showDisassembled = config.CanDisassemble();
+		this.m_showConverted = config.CanConvert();
+		this.m_showUpgraded = config.CanUpgrade();
+		this.m_showLeft = config.respectCarryCapacity;
+		this.m_showKills = config.LootsAfterKills();
+		this.m_showQuest = config.protectQuestMarked || config.questMarkerDistance > 0.0;
 		this.m_textNone = GetLocalizedTextByKey(n"LootVacuum-Text-None");
 		this.m_textOn = GetLocalizedTextByKey(n"LootVacuum-Text-On");
 		this.m_textOff = GetLocalizedTextByKey(n"LootVacuum-Text-Off");
@@ -139,28 +174,163 @@ public class LootVacuumHud {
 	}
 
 	private func UpdatePanel(state: ref<LootVacuumHudState>) -> Void {
-		this.SetText(this.m_values[0], state.auto ? this.m_textOn : this.m_textOff);
-		this.SetText(this.m_values[1], IsNameValid(state.pauseKey) ? GetLocalizedTextByKey(state.pauseKey) : this.m_textNone);
-		this.SetText(this.m_values[2], IntToString(state.pendingKills));
-		this.SetText(this.m_values[4], FloatToStringPrec(state.range, 1) + " / " + (state.height > 0.0 ? FloatToStringPrec(state.height, 1) : this.m_textNone));
-		this.SetText(this.m_values[5], this.DistanceText(state.lootedFarthest));
-		this.SetText(this.m_values[6], this.DistanceText(state.lootedFarthestKill));
-		this.SetText(this.m_values[15], FloatToStringPrec(state.weight, 0) + " / " + FloatToStringPrec(state.capacity, 0));
-		let report = state.report;
-		if report != this.m_panelReport || !IsDefined(report) {
-			this.m_panelReport = report;
-			let hasReport = IsDefined(report);
-			this.SetText(this.m_values[3], hasReport ? GetLocalizedTextByKey(report.triggerKey) : this.m_textNone);
-			this.SetRow(7, hasReport, hasReport ? IntToString(report.engineFound) : "");
-			this.SetRow(8, hasReport, hasReport ? FloatToStringPrec(report.farthest, 1) : "");
-			this.SetRow(9, hasReport, hasReport ? IntToString(report.found) : "");
-			this.SetRow(10, hasReport, hasReport ? IntToString(report.items) : "");
-			this.SetRow(11, hasReport, hasReport ? IntToString(report.sold) + " (" + IntToString(report.earned) + ")" : "");
-			this.SetRow(12, hasReport, hasReport ? IntToString(report.disassembled) : "");
-			this.SetRow(13, hasReport, hasReport ? IntToString(report.left) : "");
-			this.SetRow(14, hasReport, hasReport ? this.SkippedText(report) : "");
+		this.UpdateStatus(state);
+		if state.inspection != this.m_panelInspection {
+			this.m_panelInspection = state.inspection;
+			this.UpdateTarget(state.inspection);
+		}
+		if state.totalsVersion != this.m_panelVersion {
+			this.m_panelVersion = state.totalsVersion;
+			this.UpdateTotals(state);
+		}
+		let runKey = IntToString(state.runIndex) + "/" + IntToString(state.runTotal) + "/" + (state.pinned ? IntToString(state.newRuns) : "");
+		if state.report != this.m_panelReport || NotEquals(runKey, this.m_panelRunKey) {
+			this.m_panelReport = state.report;
+			this.m_panelRunKey = runKey;
+			this.UpdateRun(state);
 		}
 		this.ResizePanel();
+	}
+
+	private func UpdateStatus(state: ref<LootVacuumHudState>) -> Void {
+		let row = this.m_statusRow + 1;
+		row = this.Put(row, state.auto ? this.m_textOn : this.m_textOff);
+		row = this.Put(row, IsNameValid(state.pauseKey) ? GetLocalizedTextByKey(state.pauseKey) : this.m_textNone);
+		row = this.PutIf(row, this.m_showKills || state.pendingKills > 0, IntToString(state.pendingKills));
+		row = this.PutIf(row, this.m_showQuest, StrLen(state.trackedQuest) > 0 ? state.trackedQuest : this.m_textNone);
+		row = this.Put(row, FloatToStringPrec(state.range, 1) + " / " + (state.height > 0.0 ? FloatToStringPrec(state.height, 1) : this.m_textNone));
+		this.PutIf(row, this.m_showLeft, FloatToStringPrec(state.weight, 0) + " / " + FloatToStringPrec(state.capacity, 0));
+	}
+
+	private func UpdateTarget(inspection: ref<LootVacuumInspection>) -> Void {
+		let shown = IsDefined(inspection);
+		let row = this.m_targetRow;
+		if !shown {
+			while row < this.m_totalsRow {
+				this.SetRow(row, false, "");
+				row += 1;
+			}
+			return;
+		}
+		this.SetRow(row, true, "");
+		row += 1;
+		let source = GetLocalizedTextByKey(LootVacuumHud.KindKey(inspection.kind)) + ", " + FloatToStringPrec(inspection.distance, 1) + " m";
+		if !inspection.inRange {
+			source += ", " + GetLocalizedTextByKey(n"LootVacuum-Text-OutOfRange");
+		}
+		this.SetValueColor(row, inspection.inRange ? this.m_valueColor : LootVacuumColorValue(LootVacuumColor.Red));
+		row = this.Put(row, source);
+
+		let i = 0;
+		while i < ArraySize(inspection.checkActive) {
+			let reason = inspection.checkReasons[i];
+			let distance = inspection.checkDistances[i];
+			let suffix = distance >= 0.0 ? " (" + FloatToStringPrec(distance, 1) + " m)" : "";
+			if !inspection.checkActive[i] {
+				row = this.PutIf(row, false, "");
+			} else if IsNameValid(reason) {
+				this.SetValueColor(row, LootVacuumColorValue(LootVacuumColor.Red));
+				row = this.Put(row, GetLocalizedTextByKey(reason) + suffix);
+			} else {
+				this.SetValueColor(row, this.m_valueColor);
+				row = this.Put(row, GetLocalizedTextByKey(n"LootVacuum-Text-CheckClear") + suffix);
+			}
+			i += 1;
+		}
+
+		let count = ArraySize(inspection.itemNames);
+		let slots = this.m_totalsRow - row;
+		if count == 0 {
+			this.SetLabel(row, GetLocalizedTextByKey(n"LootVacuum-Label-Items"));
+			this.SetValueColor(row, this.m_valueColor);
+			row = this.Put(row, this.m_textNone);
+		}
+		let j = 0;
+		while j < count && j < slots {
+			if j == slots - 1 && count > slots {
+				this.SetLabel(row, StrReplace(GetLocalizedTextByKey(n"LootVacuum-Label-MoreItems"), "{count}", IntToString(count - j)));
+				row = this.Put(row, "");
+			} else {
+				this.SetLabel(row, inspection.itemNames[j]);
+				this.SetValueColor(row, inspection.itemLeft[j] ? LootVacuumColorValue(LootVacuumColor.Red) : this.m_valueColor);
+				row = this.Put(row, inspection.itemResults[j]);
+			}
+			j += 1;
+		}
+		while row < this.m_totalsRow {
+			this.SetRow(row, false, "");
+			row += 1;
+		}
+	}
+
+	private func UpdateTotals(state: ref<LootVacuumHudState>) -> Void {
+		let totals = state.totals;
+		let row = this.m_totalsRow + 1;
+		row = this.Put(row, IntToString(totals.items));
+		row = this.PutIf(row, this.m_showSold || totals.sold > 0, IntToString(totals.sold) + " (" + IntToString(totals.earned) + ")");
+		row = this.PutIf(row, this.m_showDisassembled || totals.disassembled > 0, IntToString(totals.disassembled));
+		row = this.PutIf(row, this.m_showConverted || totals.converted > 0, IntToString(totals.converted));
+		row = this.PutIf(row, this.m_showUpgraded || totals.upgraded > 0, IntToString(totals.upgraded));
+		row = this.PutIf(row, this.m_showLeft || totals.left > 0, IntToString(totals.left));
+		row = this.Put(row, this.SkippedText(totals));
+		row = this.Put(row, this.DistanceText(state.lootedFarthest));
+		this.PutIf(row, this.m_showKills || state.lootedFarthestKill > 0.0, this.DistanceText(state.lootedFarthestKill));
+	}
+
+	private func UpdateRun(state: ref<LootVacuumHudState>) -> Void {
+		let report = state.report;
+		let hasReport = IsDefined(report);
+		let title = StrReplace(StrReplace(GetLocalizedTextByKey(n"LootVacuum-Label-Run"), "{index}", IntToString(state.runIndex)), "{total}", IntToString(state.runTotal));
+		this.SetLabel(this.m_runRow, title);
+		this.SetText(this.m_values[this.m_runRow], state.pinned ? StrReplace(GetLocalizedTextByKey(n"LootVacuum-Text-NewRuns"), "{count}", IntToString(state.newRuns)) : " ");
+		let row = this.m_runRow + 1;
+		if !hasReport {
+			while row < ArraySize(this.m_labels) {
+				row = this.PutIf(row, false, "");
+			}
+			return;
+		}
+		row = this.Put(row, GetLocalizedTextByKey(report.triggerKey));
+		row = this.Put(row, IntToString(report.engineFound));
+		row = this.Put(row, FloatToStringPrec(report.farthest, 1));
+		row = this.Put(row, IntToString(report.found));
+		row = this.Put(row, IntToString(report.items));
+		row = this.PutIf(row, this.m_showSold || report.sold > 0, IntToString(report.sold) + " (" + IntToString(report.earned) + ")");
+		row = this.PutIf(row, this.m_showDisassembled || report.disassembled > 0, IntToString(report.disassembled));
+		row = this.PutIf(row, this.m_showConverted || report.converted > 0, IntToString(report.converted));
+		row = this.PutIf(row, this.m_showUpgraded || report.upgraded > 0, IntToString(report.upgraded));
+		row = this.PutIf(row, this.m_showLeft || report.left > 0, IntToString(report.left));
+		this.Put(row, this.SkippedText(report));
+	}
+
+	private func Put(row: Int32, value: String) -> Int32 = this.PutIf(row, true, value);
+
+	private func PutIf(row: Int32, visible: Bool, value: String) -> Int32 {
+		this.SetRow(row, visible, value);
+		return row + 1;
+	}
+
+	private func SetLabel(row: Int32, text: String) -> Void {
+		this.SetText(this.m_labels[row], text);
+	}
+
+	private func SetValueColor(row: Int32, color: HDRColor) -> Void {
+		this.m_values[row].SetTintColor(color);
+	}
+
+	private static func KindKey(kind: LootVacuumSourceKind) -> CName {
+		switch kind {
+			case LootVacuumSourceKind.Dropped:
+				return n"LootVacuum-Kind-Dropped";
+			case LootVacuumSourceKind.Bag:
+				return n"LootVacuum-Kind-Bag";
+			case LootVacuumSourceKind.SingleItem:
+				return n"LootVacuum-Kind-SingleItem";
+			case LootVacuumSourceKind.Body:
+				return n"LootVacuum-Kind-Body";
+			default:
+				return n"LootVacuum-Kind-Container";
+		}
 	}
 
 	private func DistanceText(distance: Float) -> String = distance > 0.0 ? FloatToStringPrec(distance, 1) : this.m_textNone;
@@ -183,7 +353,7 @@ public class LootVacuumHud {
 		this.m_labels[index].SetVisible(visible);
 		this.m_values[index].SetVisible(visible);
 		if visible {
-			this.SetText(this.m_values[index], value);
+			this.SetText(this.m_values[index], StrLen(value) > 0 ? value : " ");
 		}
 	}
 
@@ -222,7 +392,6 @@ public class LootVacuumHud {
 
 	private func BuildPanel() -> Void {
 		let config = this.m_config;
-		let labelColor = HDRColor(0.85, 0.85, 0.85, 1.0);
 		let valueColor = LootVacuumColorValue(LootVacuumColor.Cyan);
 		let padding = this.PanelScaled(16.0);
 
@@ -263,38 +432,110 @@ public class LootVacuumHud {
 		values.SetFitToContent(true);
 		values.Reparent(columns);
 
-		let names: array<String> = [
-			GetLocalizedTextByKey(n"LootVacuum-Label-AutoMode"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-PausedBy"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-PendingKills"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LastRun"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-Settings"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LootedNormal"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LootedKill"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-EngineFound"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-Farthest"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-InRange"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LastItems"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LastSold"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LastDisassembled"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LastLeft"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-LastSkipped"),
-			GetLocalizedTextByKey(n"LootVacuum-Label-Weight")
-		];
-		for name in names {
-			let label = this.NewText(n"label", 30, this.m_panelScale, labelColor, labels);
-			label.SetText(name);
-			label.SetAffectsLayoutWhenHidden(false);
-			ArrayPush(this.m_labels, label);
+		this.m_labelPanel = labels;
+		this.m_valuePanel = values;
+		this.m_valueColor = valueColor;
 
-			let value = this.NewText(n"value", 30, this.m_panelScale, valueColor, values);
-			value.SetAffectsLayoutWhenHidden(false);
-			ArrayPush(this.m_values, value);
+		this.m_statusRow = this.AddHeader(n"LootVacuum-Label-Status", false);
+		this.AddRows([
+			n"LootVacuum-Label-AutoMode",
+			n"LootVacuum-Label-PausedBy",
+			n"LootVacuum-Label-PendingKills",
+			n"LootVacuum-Label-TrackedQuest",
+			n"LootVacuum-Label-Settings",
+			n"LootVacuum-Label-Weight"
+		]);
+
+		this.m_targetRow = this.AddHeader(n"LootVacuum-Label-Target", true);
+		this.AddRows([
+			n"LootVacuum-Label-Source",
+			n"LootVacuum-Label-CheckSource",
+			n"LootVacuum-Label-CheckQuestItem",
+			n"LootVacuum-Label-CheckQuestNeighbor",
+			n"LootVacuum-Label-CheckQuestMarker",
+			n"LootVacuum-Label-CheckQuestSite",
+			n"LootVacuum-Label-CheckObjective",
+			n"LootVacuum-Label-CheckActivitySite",
+			n"LootVacuum-Label-CheckView",
+			n"LootVacuum-Label-CheckSight"
+		]);
+		let slot = 0;
+		while slot < 10 {
+			this.AddRow(n"LootVacuum-Label-Items");
+			slot += 1;
 		}
+		let row = this.m_targetRow;
+		while row < ArraySize(this.m_labels) {
+			this.m_labels[row].SetVisible(false);
+			this.m_values[row].SetVisible(false);
+			row += 1;
+		}
+
+		this.m_totalsRow = this.AddHeader(n"LootVacuum-Label-SinceLoading", true);
+		this.AddRows([
+			n"LootVacuum-Label-LastItems",
+			n"LootVacuum-Label-LastSold",
+			n"LootVacuum-Label-LastDisassembled",
+			n"LootVacuum-Label-Converted",
+			n"LootVacuum-Label-Upgraded",
+			n"LootVacuum-Label-LastLeft",
+			n"LootVacuum-Label-LastSkipped",
+			n"LootVacuum-Label-LootedNormal",
+			n"LootVacuum-Label-LootedKill"
+		]);
+
+		this.m_runRow = this.AddHeader(n"", true);
+		this.AddRows([
+			n"LootVacuum-Label-Trigger",
+			n"LootVacuum-Label-EngineFound",
+			n"LootVacuum-Label-Farthest",
+			n"LootVacuum-Label-InRange",
+			n"LootVacuum-Label-LastItems",
+			n"LootVacuum-Label-LastSold",
+			n"LootVacuum-Label-LastDisassembled",
+			n"LootVacuum-Label-Converted",
+			n"LootVacuum-Label-Upgraded",
+			n"LootVacuum-Label-LastLeft",
+			n"LootVacuum-Label-LastSkipped"
+		]);
 
 		this.m_panel = root;
 		this.m_panelContent = content;
 		this.m_panelBackground = background;
+	}
+
+	private func AddHeader(key: CName, spaced: Bool) -> Int32 {
+		let index = this.AddRow(key);
+		let white = LootVacuumColorValue(LootVacuumColor.White);
+		this.m_labels[index].SetTintColor(white);
+		this.m_values[index].SetTintColor(white);
+		if spaced {
+			let margin = inkMargin(0.0, this.PanelScaled(18.0), 0.0, 0.0);
+			this.m_labels[index].SetMargin(margin);
+			this.m_values[index].SetMargin(margin);
+		}
+		return index;
+	}
+
+	private func AddRows(keys: array<CName>) -> Void {
+		for key in keys {
+			this.AddRow(key);
+		}
+	}
+
+	private func AddRow(key: CName) -> Int32 {
+		let label = this.NewText(n"label", 30, this.m_panelScale, HDRColor(0.85, 0.85, 0.85, 1.0), this.m_labelPanel);
+		if IsNameValid(key) {
+			label.SetText(GetLocalizedTextByKey(key));
+		}
+		label.SetAffectsLayoutWhenHidden(false);
+		ArrayPush(this.m_labels, label);
+
+		let value = this.NewText(n"value", 30, this.m_panelScale, this.m_valueColor, this.m_valuePanel);
+		value.SetText(" ");
+		value.SetAffectsLayoutWhenHidden(false);
+		ArrayPush(this.m_values, value);
+		return ArraySize(this.m_labels) - 1;
 	}
 
 	private func ApplyPosition(widget: ref<inkWidget>, position: LootVacuumPosition, marginX: Int32, marginY: Int32) -> Void {

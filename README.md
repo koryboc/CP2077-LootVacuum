@@ -26,7 +26,11 @@ Vacuum up the loot around V without opening every crate and searching every body
 - Fades in over 0.4 seconds.
 
 **Info panel**
-- Robot vacuum, the situation that pauses it, bodies waiting to be looted, what triggered the last run, range and height in use, how many results the engine returned and how far the farthest one was, sources found, items taken and left behind, skipped sources with the reason for each, and the carry weight. Meant mainly for testing and troubleshooting.
+- Status with the robot vacuum, the situation that pauses it, bodies waiting to be looted, the tracked quest, range and height in use, and the carry weight.
+- Target, shown while the crosshair rests on a source. It lists the source type and distance, every check with its result, and for each item whether it would be kept, sold, disassembled, upgraded, converted or left behind and why.
+- Totals since loading that only count up, for items vacuumed, sold, disassembled, converted, upgraded and left behind, skipped sources with their reasons and the farthest distances. Reset Counters sets them back to zero.
+- A history of recent runs. The newest is shown by default, Previous Run and Next Run browse through the stored ones, and the panel stays on the chosen run while new ones come in. Runs without any result are not stored.
+- Meant mainly for testing and troubleshooting.
 
 ## Usage
 
@@ -40,8 +44,11 @@ Vacuum up the loot around V without opening every crate and searching every body
 | --- | --- |
 | Vacuum Once | Home |
 | Toggle Robot Vacuum | Insert |
+| Previous Run | Page Up |
+| Next Run | Page Down |
+| Reset Counters | End |
 
-Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
+Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the keys for browsing runs and resetting counters under **Info Panel**.
 
 ### Settings
 
@@ -50,12 +57,9 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | General | Default |
 | --- | --- |
 | Enabled | on |
-| Delay After Menus | 2 seconds |
-
-| Hotkeys | Default |
-| --- | --- |
 | Vacuum Once | Home |
 | Toggle Robot Vacuum | Insert |
+| Delay After Menus | 2 seconds |
 
 | Suction Range | Default |
 | --- | --- |
@@ -111,15 +115,17 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 
 | Source Protection | Default |
 | --- | --- |
-| Quest Flagged Containers | off |
-| Sources With Quest Items | off |
-| Sources Near Quest Markers | off |
-| Protect Active Objectives | 2 meters |
+| Protect Quest Containers | on |
+| Protect Sources With Quest Items | on |
+| Protect Next To Quest Items | 1 meter |
+| Protect Sources With Quest Markers | on |
+| Protect Near Quest Markers | 1.5 meters |
+| Protect Active Objectives | 1.5 meters |
 | Protect Side Activities | 1.5 meters |
-| Airdrops | off |
-| Illegal Containers | on |
-| Locked Containers | off |
-| Disabled Containers | off |
+| Protect Airdrops | on |
+| Protect Illegal Containers | off |
+| Protect Locked Containers | on |
+| Protect Disabled Containers | on |
 
 | Items: Gear | Default |
 | --- | --- |
@@ -281,11 +287,15 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Info Panel | Default |
 | --- | --- |
 | Show Info Panel | off |
+| Previous Run | Page Up |
+| Next Run | Page Down |
+| Reset Counters | End |
 | Position | Center Left |
 | Horizontal Distance | 76 pixels |
 | Vertical Distance | 0 pixels |
 | Size | 100 percent |
 | Opacity | 90 percent |
+| Stored Runs | 20 |
 
 Pause situations only apply to the robot vacuum, vacuum after kill never pauses. Upgrades never change iconic or quest items and never downgrade anything. Items are upgraded and converted first, then Rule Order decides between keeping, disassembling and selling, based on the quality after the upgrade. Selling pays the price shown in the inventory without a vendor, and iconic and quest items are never sold or disassembled. Shards that were read before are always marked as seen. Menus, photo mode, braindances and cyberspace always pause looting.
 
@@ -385,7 +395,7 @@ A successful run ends with `written .../LootVacuum.archive and .../LootVacuum.ar
 
 Copy the contents of `src` into the game directory, so that `src/archive` and `src/r6` merge with the game's `archive` and `r6` folders. After deleting or renaming a script, remove the old file from `<GameDir>\r6\scripts\LootVacuum` as well. Compile errors are listed in `<GameDir>\r6\logs\redscript_rCURRENT.log`.
 
-Turn on the info panel while testing. It shows for every run how many sources were skipped and why.
+Turn on the info panel while testing. It shows for every run how many sources were skipped and why, and aiming at a source shows each check and the decision for every item before anything is vacuumed.
 
 ### Making changes
 

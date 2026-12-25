@@ -22,18 +22,31 @@ public class LootVacuumConverter {
 			: LootVacuumConverter.Swap(player, id, n"Eat", this.m_foodTarget, this.m_foodEffects);
 	}
 
-	private static func Swap(player: ref<PlayerPuppet>, id: ItemID, action: CName, target: TweakDBID, targetEffects: array<TweakDBID>) -> ItemID {
+	public func WouldConvert(id: ItemID, drink: Bool) -> Bool {
+		return drink
+			? LootVacuumConverter.CanSwap(id, n"Drink", this.m_drinkTarget, this.m_drinkEffects)
+			: LootVacuumConverter.CanSwap(id, n"Eat", this.m_foodTarget, this.m_foodEffects);
+	}
+
+	private static func CanSwap(id: ItemID, action: CName, target: TweakDBID, targetEffects: array<TweakDBID>) -> Bool {
 		if !TDBID.IsValid(target) || ItemID.GetTDBID(id) == target || ArraySize(targetEffects) == 0 {
-			return id;
+			return false;
 		}
 		let effects = LootVacuumConverter.ConsumeEffects(id, action);
 		if ArraySize(effects) != ArraySize(targetEffects) {
-			return id;
+			return false;
 		}
 		for effect in effects {
 			if !ArrayContains(targetEffects, effect) {
-				return id;
+				return false;
 			}
+		}
+		return true;
+	}
+
+	private static func Swap(player: ref<PlayerPuppet>, id: ItemID, action: CName, target: TweakDBID, targetEffects: array<TweakDBID>) -> ItemID {
+		if !LootVacuumConverter.CanSwap(id, action, target, targetEffects) {
+			return id;
 		}
 		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
 		let quantity = transactions.GetItemQuantity(player, id);
