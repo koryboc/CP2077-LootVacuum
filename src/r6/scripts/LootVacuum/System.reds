@@ -600,7 +600,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 		query.center = player.GetWorldPosition();
 		query.range = config.range;
 		query.height = config.limitHeight ? config.height : 0.0;
-		query.sight = config.requireLineOfSight;
+		query.sight = NotEquals(config.wallsAndView, LootVacuumSightRule.Off);
+		query.view = Equals(config.wallsAndView, LootVacuumSightRule.ViewAndWalls);
 		query.sightOffset = config.sightOffset;
 		query.checkKind = true;
 		query.maxSources = auto ? config.autoMaxSources : 0;

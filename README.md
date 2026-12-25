@@ -9,7 +9,7 @@ Vacuum up the loot around V without opening every crate and searching every body
 - One hotkey vacuums up everything in range once.
 - The robot vacuum picks up loot in range while you move and pauses in the situations you choose.
 - Every body the game credits to V, also through quickhacks, grenades or damage over time, is looted right after the kill or non-lethal takedown, together with the weapon it dropped, even without the robot vacuum. Range, line of sight and pause situations don't apply, and a kill is never dropped while it waits.
-- Each source type, each item group, quest and illegal containers, locked and disabled containers, line of sight, height, carry capacity and more can be turned on or off on their own.
+- Each source type, each item group, quest and illegal containers, locked and disabled containers, walls and view, height, carry capacity and more can be turned on or off on their own.
 - Only kills, the hotkey and containers entering or leaving the world start any work. The robot vacuum is the only part that repeats, and it stops in menus and loading screens.
 - Gear up to a chosen quality can be sold or disassembled right when it is vacuumed up, and junk can be sold the same way.
 - Gear can be kept as one copy of each item, the best one, counting the inventory and the stash. Weapons that can be dual wielded are kept twice once V has the perk.
@@ -62,8 +62,8 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Range | 20 meters |
 | Limit Height | on |
 | &nbsp;&nbsp;&nbsp;&nbsp;Height | 3 meters |
-| Only What V Sees | on |
-| &nbsp;&nbsp;&nbsp;&nbsp;Check Sight From | 1.2 meters |
+| Walls And View | Not Through Walls |
+| &nbsp;&nbsp;&nbsp;&nbsp;Check Walls From | 1.2 meters |
 | Nearest First | on |
 | Respect Carry Capacity | on |
 

@@ -176,6 +176,12 @@ enum LootVacuumIconicRule {
 	Always = 2
 }
 
+enum LootVacuumSightRule {
+	Off = 0,
+	Walls = 1,
+	ViewAndWalls = 2
+}
+
 enum LootVacuumHudElement {
 	Minimap = 0,
 	HealthBar = 1,
@@ -262,9 +268,12 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Vacuum")
 	@runtimeProperty("ModSettings.category.order", "2")
-	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-requireLineOfSight")
-	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-requireLineOfSight-Description")
-	public let requireLineOfSight: Bool = true;
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-wallsAndView")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-wallsAndView-Description")
+	@runtimeProperty("ModSettings.displayValues.Off", "LootVacuum-Value-SightRule-Off")
+	@runtimeProperty("ModSettings.displayValues.Walls", "LootVacuum-Value-SightRule-Walls")
+	@runtimeProperty("ModSettings.displayValues.ViewAndWalls", "LootVacuum-Value-SightRule-ViewAndWalls")
+	public let wallsAndView: LootVacuumSightRule = LootVacuumSightRule.Walls;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Vacuum")

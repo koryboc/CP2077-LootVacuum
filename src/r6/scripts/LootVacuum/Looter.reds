@@ -33,6 +33,7 @@ public class LootVacuumQuery {
 	public let range: Float;
 	public let height: Float;
 	public let sight: Bool;
+	public let view: Bool;
 	public let sightOffset: Float;
 	public let checkKind: Bool;
 	public let trusted: Bool;
@@ -196,6 +197,9 @@ public class LootVacuumLooter {
 		}
 		if this.m_config.activitySiteDistance > 0.0 && this.IsActivitySite(source) {
 			return n"LootVacuum-Reason-ActivitySite";
+		}
+		if query.view && !GameInstance.GetCameraSystem(source.GetGame()).IsInCameraFrustum(source, 0.5, 0.5) {
+			return n"LootVacuum-Reason-View";
 		}
 		if query.sight && !this.IsInSight(source, query.sightOffset) {
 			return n"LootVacuum-Reason-Sight";
