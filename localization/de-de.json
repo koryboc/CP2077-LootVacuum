@@ -182,7 +182,7 @@
   "LootVacuum-Setting-itemQuest": "Quest-Gegenstände",
   "LootVacuum-Setting-itemQuest-Description": "Saugt Gegenstände ein, die für eine Quest markiert sind. Eventuell musst du sie selbst aufheben, damit die Quest weitergeht. Shards, die zu einer Quest gehören, zählen ebenfalls als Quest-Gegenstände.",
   "LootVacuum-Setting-skipHiddenItems": "Versteckte Gegenstände auslassen",
-  "LootVacuum-Setting-skipHiddenItems-Description": "Lässt Gegenstände liegen, die das Spiel im Inventar verbirgt.",
+  "LootVacuum-Setting-skipHiddenItems-Description": "Lässt Gegenstände liegen, die das Spiel im Inventar verbirgt. Geld, Herstellungskomponenten und Munition erscheinen dort nur als Zähler und werden trotzdem eingesaugt.",
   "LootVacuum-Setting-respectCarryCapacity": "Tragkraft beachten",
   "LootVacuum-Setting-respectCarryCapacity-Description": "Hört auf einzusaugen, bevor V die Tragkraft überschreitet.",
   "LootVacuum-Category-Upgrades": "Aufwertung (experimentell)",

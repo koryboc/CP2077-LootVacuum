@@ -304,6 +304,17 @@ public class LootVacuumLooter {
 		return false;
 	}
 
+	private static func IsCounted(group: LootVacuumItemGroup) -> Bool {
+		switch group {
+			case LootVacuumItemGroup.Money:
+			case LootVacuumItemGroup.Crafting:
+			case LootVacuumItemGroup.Ammo:
+				return true;
+			default:
+				return false;
+		}
+	}
+
 	private static func IsActivityVariant(variant: gamedataMappinVariant) -> Bool {
 		switch variant {
 			case gamedataMappinVariant.HiddenStashVariant:
@@ -395,7 +406,7 @@ public class LootVacuumLooter {
 			return false;
 		}
 		let config = this.m_config;
-		if config.skipHiddenItems && (item.HasTag(n"HideInUI") || item.HasTag(n"TppHead") || item.HasTag(n"base_fists")) {
+		if config.skipHiddenItems && !LootVacuumLooter.IsCounted(group) && (item.HasTag(n"HideInUI") || item.HasTag(n"TppHead") || item.HasTag(n"base_fists")) {
 			return false;
 		}
 		if !config.itemQuest && (item.HasTag(n"Quest") || LootVacuumLooter.IsQuestShard(this.m_player, item.GetID())) {

@@ -182,7 +182,7 @@
   "LootVacuum-Setting-itemQuest": "Quest Items",
   "LootVacuum-Setting-itemQuest-Description": "Vacuums up items marked for a quest. Picking them up yourself may be needed to move the quest on. Shards that belong to a quest count as quest items too.",
   "LootVacuum-Setting-skipHiddenItems": "Skip Hidden Items",
-  "LootVacuum-Setting-skipHiddenItems-Description": "Leaves items alone that the game hides in the inventory.",
+  "LootVacuum-Setting-skipHiddenItems-Description": "Leaves items alone that the game hides in the inventory. Money, crafting components and ammo only show up as a counter there and are still vacuumed up.",
   "LootVacuum-Setting-respectCarryCapacity": "Respect Carry Capacity",
   "LootVacuum-Setting-respectCarryCapacity-Description": "Stops vacuuming before V exceeds the carry capacity.",
   "LootVacuum-Category-Upgrades": "Upgrades (Experimental)",
