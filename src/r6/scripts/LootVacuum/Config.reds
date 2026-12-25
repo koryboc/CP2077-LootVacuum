@@ -534,16 +534,16 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-SourceProtection")
 	@runtimeProperty("ModSettings.category.order", "7")
-	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootQuestMarked")
-	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootQuestMarked-Description")
-	public let lootQuestMarked: Bool = false;
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootSourcesWithQuestItems")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootSourcesWithQuestItems-Description")
+	public let lootSourcesWithQuestItems: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-SourceProtection")
 	@runtimeProperty("ModSettings.category.order", "7")
-	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootSourcesWithQuestItems")
-	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootSourcesWithQuestItems-Description")
-	public let lootSourcesWithQuestItems: Bool = false;
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootQuestMarked")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootQuestMarked-Description")
+	public let lootQuestMarked: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-SourceProtection")
@@ -553,7 +553,7 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.step", "0.5")
 	@runtimeProperty("ModSettings.min", "0.0")
 	@runtimeProperty("ModSettings.max", "50.0")
-	public let activitySiteDistance: Float = 1.0;
+	public let activitySiteDistance: Float = 1.5;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-SourceProtection")
@@ -1529,7 +1529,7 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.category.order", "21")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootSound")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootSound-Description")
-	public let lootSound: Bool = false;
+	public let lootSound: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")

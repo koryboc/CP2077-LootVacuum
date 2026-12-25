@@ -112,9 +112,9 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Source Protection | Default |
 | --- | --- |
 | Quest Flagged Containers | off |
-| Sources At Quest Markers | off |
 | Sources With Quest Items | off |
-| Activity Distance | 1 meter |
+| Sources Near Quest Markers | off |
+| Protect Side Activities | 1.5 meters |
 | Airdrops | off |
 | Illegal Containers | on |
 | Locked Containers | off |
@@ -251,7 +251,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | After Vacuuming | Default |
 | --- | --- |
 | Open Containers | on |
-| Loot Sound | off |
+| Loot Sound | on |
 
 | Widget | Default |
 | --- | --- |

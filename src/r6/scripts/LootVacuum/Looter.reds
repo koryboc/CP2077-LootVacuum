@@ -96,6 +96,8 @@ public class LootVacuumLooter {
 	private let m_questIDs: array<EntityID>;
 	private let m_questPositions: array<Vector4>;
 	private let m_activityPositions: array<Vector4>;
+	private let m_holderIDs: array<EntityID>;
+	private let m_holderPositions: array<Vector4>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
 
@@ -129,6 +131,7 @@ public class LootVacuumLooter {
 		report.found += ArraySize(candidates);
 
 		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
+		this.ReadQuestHolders(transactions, candidates, query);
 		for source in candidates {
 			if query.maxSources > 0 && report.sources >= query.maxSources {
 				break;
@@ -284,6 +287,24 @@ public class LootVacuumLooter {
 		}
 	}
 
+	private func ReadQuestHolders(transactions: ref<TransactionSystem>, candidates: array<wref<GameObject>>, query: ref<LootVacuumQuery>) -> Void {
+		ArrayClear(this.m_holderIDs);
+		ArrayClear(this.m_holderPositions);
+		if this.m_config.lootQuestMarked || query.trusted || ArraySize(candidates) < 2 {
+			return;
+		}
+		for source in candidates {
+			if IsDefined(source) {
+				let items: array<wref<gameItemData>>;
+				transactions.GetItemList(source, items);
+				if LootVacuumLooter.HoldsQuestItem(items) {
+					ArrayPush(this.m_holderIDs, source.GetEntityID());
+					ArrayPush(this.m_holderPositions, source.GetWorldPosition());
+				}
+			}
+		}
+	}
+
 	private func IsActivitySite(source: ref<GameObject>) -> Bool {
 		let position = source.GetWorldPosition();
 		let limit = this.m_config.activitySiteDistance * this.m_config.activitySiteDistance;
@@ -304,6 +325,14 @@ public class LootVacuumLooter {
 			if Vector4.DistanceSquared(marker, position) <= 1.0 {
 				return true;
 			}
+		}
+		let id = source.GetEntityID();
+		let i = 0;
+		while i < ArraySize(this.m_holderIDs) {
+			if NotEquals(this.m_holderIDs[i], id) && Vector4.DistanceSquared(this.m_holderPositions[i], position) <= 1.0 {
+				return true;
+			}
+			i += 1;
 		}
 		return false;
 	}
