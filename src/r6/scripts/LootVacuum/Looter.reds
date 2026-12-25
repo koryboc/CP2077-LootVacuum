@@ -395,6 +395,10 @@ public class LootVacuumLooter {
 			return;
 		}
 		if taken > 0 {
+			let animated = source as LootContainerObjectAnimatedByTransform;
+			if this.m_config.openContainers && IsDefined(animated) {
+				animated.LootVacuumOpen();
+			}
 			report.items += taken;
 			report.sources += 1;
 			report.lootedFarthest = MaxF(report.lootedFarthest, Vector4.Distance(source.GetWorldPosition(), player.GetWorldPosition()));
@@ -888,5 +892,13 @@ public class LootVacuumLooter {
 			default:
 				return 0;
 		}
+	}
+}
+
+@addMethod(LootContainerObjectAnimatedByTransform)
+public func LootVacuumOpen() -> Void {
+	if !this.wasOpened {
+		this.OpenContainerWithTransformAnimation();
+		this.wasOpened = true;
 	}
 }

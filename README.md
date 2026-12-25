@@ -248,6 +248,10 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Iconic Items | off |
 | Quest Items | off |
 
+| After Vacuuming | Default |
+| --- | --- |
+| Open Containers | on |
+
 | Widget | Default |
 | --- | --- |
 | Show Widget | on |
