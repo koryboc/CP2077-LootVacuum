@@ -696,7 +696,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 		return false;
 	}
 
-	private func IsSuspended() -> Bool = this.m_inMenu || this.m_inPhotoMode || this.m_inBraindance;
+	private func IsSuspended() -> Bool = this.m_inMenu || this.m_inPhotoMode || this.m_inBraindance || this.IsInCyberspace();
+
+	private func IsInCyberspace() -> Bool = StatusEffectSystem.ObjectHasStatusEffectWithTag(GetPlayer(this.GetGameInstance()), n"Cyberspace");
 
 	private func GetPauseKey(player: ref<PlayerPuppet>) -> CName {
 		let config = this.m_config;
@@ -709,6 +711,12 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 		if config.pauseInScenes && IsDefined(psm) && psm.GetInt(GetAllBlackboardDefs().PlayerStateMachine.SceneTier) > 2 {
 			return n"LootVacuum-Situation-Scene";
+		}
+		if config.pauseInDialog && this.HasDialogChoices() {
+			return n"LootVacuum-Situation-Dialog";
+		}
+		if config.pauseWhileUsingDevices && this.IsUsingDevice(psm) {
+			return n"LootVacuum-Situation-Device";
 		}
 		if config.pauseInWorkspot && this.IsInWorkspot(player) {
 			return n"LootVacuum-Situation-Workspot";
@@ -728,7 +736,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		if config.pauseWhileHacking && this.IsHacking(psm) {
 			return n"LootVacuum-Situation-Hacking";
 		}
-		if config.pauseAsJohnny && player.IsJohnnyReplacer() {
+		if config.pauseAsJohnny && player.IsReplacer() {
 			return n"LootVacuum-Situation-Johnny";
 		}
 		return n"";
@@ -736,6 +744,19 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 	private func GetPlayerStateMachine(player: ref<PlayerPuppet>) -> ref<IBlackboard> {
 		return GameInstance.GetBlackboardSystem(this.GetGameInstance()).GetLocalInstanced(player.GetEntityID(), GetAllBlackboardDefs().PlayerStateMachine);
+	}
+
+	private func HasDialogChoices() -> Bool {
+		let interactions = GameInstance.GetBlackboardSystem(this.GetGameInstance()).Get(GetAllBlackboardDefs().UIInteractions);
+		if !IsDefined(interactions) {
+			return false;
+		}
+		let hubs = FromVariant<DialogChoiceHubs>(interactions.GetVariant(GetAllBlackboardDefs().UIInteractions.DialogChoiceHubs));
+		return ArraySize(hubs.choiceHubs) > 0;
+	}
+
+	private func IsUsingDevice(psm: ref<IBlackboard>) -> Bool {
+		return IsDefined(psm) && (psm.GetBool(GetAllBlackboardDefs().PlayerStateMachine.IsControllingDevice) || psm.GetBool(GetAllBlackboardDefs().PlayerStateMachine.IsUIZoomDevice));
 	}
 
 	private func IsInWorkspot(player: ref<PlayerPuppet>) -> Bool {

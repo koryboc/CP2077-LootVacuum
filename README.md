@@ -88,6 +88,8 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Pause In Combat | on |
 | Pause In Vehicles | on |
 | Pause In Scenes | on |
+| Pause During Dialog Choices | on |
+| Pause While Using Devices | on |
 | Pause While Seated Or Leaning | on |
 | Pause In Cover | off |
 | Pause While Carrying A Body | off |
@@ -273,7 +275,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Size | 100 percent |
 | Opacity | 90 percent |
 
-Pause situations only apply to the robot vacuum, vacuum after kill never pauses. Upgrades never change iconic or quest items and never downgrade anything. Items are upgraded and converted first, then Rule Order decides between keeping, disassembling and selling, based on the quality after the upgrade. Selling pays the price shown in the inventory without a vendor, and iconic and quest items are never sold or disassembled. Shards that were read before are always marked as seen. Menus, photo mode and braindances always pause looting.
+Pause situations only apply to the robot vacuum, vacuum after kill never pauses. Upgrades never change iconic or quest items and never downgrade anything. Items are upgraded and converted first, then Rule Order decides between keeping, disassembling and selling, based on the quality after the upgrade. Selling pays the price shown in the inventory without a vendor, and iconic and quest items are never sold or disassembled. Shards that were read before are always marked as seen. Menus, photo mode, braindances and cyberspace always pause looting.
 
 ## Requirements
 

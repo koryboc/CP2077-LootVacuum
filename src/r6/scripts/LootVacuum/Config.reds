@@ -395,6 +395,20 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AutoModePause")
 	@runtimeProperty("ModSettings.category.order", "5")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-pauseInDialog")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-pauseInDialog-Description")
+	public let pauseInDialog: Bool = true;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AutoModePause")
+	@runtimeProperty("ModSettings.category.order", "5")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-pauseWhileUsingDevices")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-pauseWhileUsingDevices-Description")
+	public let pauseWhileUsingDevices: Bool = true;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AutoModePause")
+	@runtimeProperty("ModSettings.category.order", "5")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-pauseInWorkspot")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-pauseInWorkspot-Description")
 	public let pauseInWorkspot: Bool = true;
