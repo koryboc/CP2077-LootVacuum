@@ -94,6 +94,7 @@ public class LootVacuumLooter {
 	private let m_capacity: Float;
 	private let m_questIDs: array<EntityID>;
 	private let m_questPositions: array<Vector4>;
+	private let m_activityPositions: array<Vector4>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
 
@@ -102,7 +103,7 @@ public class LootVacuumLooter {
 		this.m_player = player;
 		this.ReadWeight(player);
 		this.m_converter.Refresh(config);
-		this.ReadQuestSites(player, config, query);
+		this.ReadSites(player, config, query);
 
 		let candidates: array<wref<GameObject>>;
 		let distances: array<Float>;
@@ -193,6 +194,9 @@ public class LootVacuumLooter {
 		if !this.m_config.lootQuestMarked && this.IsQuestSite(source) {
 			return n"LootVacuum-Reason-QuestSite";
 		}
+		if this.m_config.activitySiteDistance > 0.0 && this.IsActivitySite(source) {
+			return n"LootVacuum-Reason-ActivitySite";
+		}
 		if query.sight && !this.IsInSight(source, query.sightOffset) {
 			return n"LootVacuum-Reason-Sight";
 		}
@@ -206,6 +210,10 @@ public class LootVacuumLooter {
 			let dead = source.IsDead();
 			if !dead && !ScriptedPuppet.IsDefeated(source) {
 				return n"LootVacuum-Reason-Alive";
+			}
+			let puppet = source as ScriptedPuppet;
+			if checkKind && !config.lootCrowdBodies && IsDefined(puppet) && puppet.IsCrowd() {
+				return n"LootVacuum-Reason-Crowd";
 			}
 			return checkKind && !(dead ? config.lootDeadBodies : config.lootDefeatedBodies) ? n"LootVacuum-Reason-Kind" : n"";
 		}
@@ -249,20 +257,38 @@ public class LootVacuumLooter {
 		return n"";
 	}
 
-	private func ReadQuestSites(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
+	private func ReadSites(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
 		ArrayClear(this.m_questIDs);
 		ArrayClear(this.m_questPositions);
-		if config.lootQuestMarked || query.trusted {
+		ArrayClear(this.m_activityPositions);
+		let quests = !config.lootQuestMarked;
+		let activities = config.activitySiteDistance > 0.0;
+		if query.trusted || !quests && !activities {
 			return;
 		}
 		let mappins: array<ref<IMappin>>;
 		GameInstance.GetMappinSystem(player.GetGame()).GetMappins(gamemappinsMappinTargetType.World, mappins);
 		for mappin in mappins {
-			if IsDefined(mappin) && mappin.IsActive() && mappin.IsQuestMappin() {
-				ArrayPush(this.m_questIDs, mappin.GetEntityID());
-				ArrayPush(this.m_questPositions, mappin.GetWorldPosition());
+			if IsDefined(mappin) && mappin.IsActive() {
+				if quests && mappin.IsQuestMappin() {
+					ArrayPush(this.m_questIDs, mappin.GetEntityID());
+					ArrayPush(this.m_questPositions, mappin.GetWorldPosition());
+				} else if activities && LootVacuumLooter.IsActivityVariant(mappin.GetVariant()) {
+					ArrayPush(this.m_activityPositions, mappin.GetWorldPosition());
+				}
 			}
 		}
+	}
+
+	private func IsActivitySite(source: ref<GameObject>) -> Bool {
+		let position = source.GetWorldPosition();
+		let limit = this.m_config.activitySiteDistance * this.m_config.activitySiteDistance;
+		for marker in this.m_activityPositions {
+			if Vector4.DistanceSquared(marker, position) <= limit {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private func IsQuestSite(source: ref<GameObject>) -> Bool {
@@ -276,6 +302,21 @@ public class LootVacuumLooter {
 			}
 		}
 		return false;
+	}
+
+	private static func IsActivityVariant(variant: gamedataMappinVariant) -> Bool {
+		switch variant {
+			case gamedataMappinVariant.HiddenStashVariant:
+			case gamedataMappinVariant.MinorActivityVariant:
+			case gamedataMappinVariant.Zzz06_NCPDGigVariant:
+			case gamedataMappinVariant.Zzz12_WorldEncounterVariant:
+			case gamedataMappinVariant.BountyHuntVariant:
+			case gamedataMappinVariant.FocusClueVariant:
+			case gamedataMappinVariant.ImportantInteractionVariant:
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool {

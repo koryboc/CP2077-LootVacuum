@@ -113,6 +113,8 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Sources With Quest Items | off |
 | Quest Marked Sources | off |
 | Airdrops | off |
+| Activity Site Distance | 1 meter |
+| Crowd Bodies | off |
 
 | Items: Gear | Default |
 | --- | --- |

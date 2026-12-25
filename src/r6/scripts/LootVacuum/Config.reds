@@ -553,6 +553,23 @@ public class LootVacuumConfig {
 	public let lootAirdrops: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Sources")
+	@runtimeProperty("ModSettings.category.order", "6")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-activitySiteDistance")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-activitySiteDistance-Description")
+	@runtimeProperty("ModSettings.step", "0.5")
+	@runtimeProperty("ModSettings.min", "0.0")
+	@runtimeProperty("ModSettings.max", "50.0")
+	public let activitySiteDistance: Float = 1.0;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Sources")
+	@runtimeProperty("ModSettings.category.order", "6")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootCrowdBodies")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootCrowdBodies-Description")
+	public let lootCrowdBodies: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-ItemsGear")
 	@runtimeProperty("ModSettings.category.order", "7")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-itemWeapons")
