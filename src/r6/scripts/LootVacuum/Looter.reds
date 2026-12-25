@@ -58,6 +58,7 @@ public class LootVacuumQuery {
 
 public class LootVacuumReport {
 	public let run: Int32;
+	public let detailed: Bool;
 	public let triggerKey: CName;
 	public let engineFound: Int32;
 	public let farthest: Float;
@@ -72,6 +73,7 @@ public class LootVacuumReport {
 	public let disassembled: Int32;
 	public let converted: Int32;
 	public let upgraded: Int32;
+	public let autosavesDropped: Int32;
 	public let carryFull: Bool;
 	public let valuable: Bool;
 	public let failed: Bool;
@@ -83,6 +85,9 @@ public class LootVacuumReport {
 
 	public func Skip(reason: CName) -> Void {
 		this.skipped += 1;
+		if !this.detailed {
+			return;
+		}
 		let index = ArrayFindFirst(this.reasons, reason);
 		if index < 0 {
 			ArrayPush(this.reasons, reason);
@@ -101,6 +106,7 @@ public class LootVacuumReport {
 		this.disassembled += report.disassembled;
 		this.converted += report.converted;
 		this.upgraded += report.upgraded;
+		this.autosavesDropped += report.autosavesDropped;
 		this.left += report.left;
 		this.skipped += report.skipped;
 		let i = 0;
@@ -151,6 +157,11 @@ public class LootVacuumLooter {
 	private let m_holderIDs: array<EntityID>;
 	private let m_objectivePositions: array<Vector4>;
 	private let m_objectivesRead: Float;
+	private let m_sitesRead: Float;
+	private let m_sitesCenter: Vector4;
+	private let m_objectivesCenter: Vector4;
+	private let m_sitesQuests: Bool;
+	private let m_sitesActivities: Bool;
 	private let m_holderPositions: array<Vector4>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
@@ -162,7 +173,7 @@ public class LootVacuumLooter {
 		let distances: array<Float>;
 		report.engineFound += ArraySize(sources);
 		for source in sources {
-			if IsDefined(source) {
+			if report.detailed && IsDefined(source) {
 				report.farthest = MaxF(report.farthest, Vector4.Distance(source.GetWorldPosition(), query.center));
 			}
 			let distance = this.CheckPosition(source, query);
@@ -399,39 +410,64 @@ public class LootVacuumLooter {
 	}
 
 	private func ReadSites(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
+		if query.trusted {
+			return;
+		}
+		let quests = config.protectQuestMarked || config.questMarkerDistance > 0.0;
+		let activities = config.activitySiteDistance > 0.0;
+		let now = EngineTime.ToFloat(GameInstance.GetSimTime(player.GetGame()));
+		if LootVacuumLooter.IsFresh(this.m_sitesRead, now, 1.0, this.m_sitesCenter, query.center) && Equals(quests, this.m_sitesQuests) && Equals(activities, this.m_sitesActivities) {
+			return;
+		}
+		this.m_sitesRead = now;
+		this.m_sitesCenter = query.center;
+		this.m_sitesQuests = quests;
+		this.m_sitesActivities = activities;
 		ArrayClear(this.m_questIDs);
 		ArrayClear(this.m_questPositions);
 		ArrayClear(this.m_activityPositions);
-		let quests = config.protectQuestMarked || config.questMarkerDistance > 0.0;
-		let activities = config.activitySiteDistance > 0.0;
-		if query.trusted || !quests && !activities {
+		if !quests && !activities {
 			return;
 		}
-		let mappins: array<ref<IMappin>>;
-		GameInstance.GetMappinSystem(player.GetGame()).GetMappins(gamemappinsMappinTargetType.World, mappins);
-		for mappin in mappins {
-			if IsDefined(mappin) && mappin.IsActive() {
-				if quests && mappin.IsQuestMappin() {
-					ArrayPush(this.m_questIDs, mappin.GetEntityID());
-					ArrayPush(this.m_questPositions, mappin.GetWorldPosition());
-				} else if activities && LootVacuumLooter.IsActivityVariant(mappin.GetVariant()) {
-					ArrayPush(this.m_activityPositions, mappin.GetWorldPosition());
+		let distance = MaxF(quests ? config.questMarkerDistance : 0.0, activities ? config.activitySiteDistance : 0.0);
+		let limit = LootVacuumLooter.ReadRadius(query, distance);
+		limit *= limit;
+		let system = GameInstance.GetMappinSystem(player.GetGame());
+		let entries: array<MappinEntry>;
+		system.GetMappinEntries(gamemappinsMappinTargetType.World, entries);
+		for entry in entries {
+			if Vector4.DistanceSquared(entry.worldPosition, query.center) <= limit {
+				let mappin = system.GetMappin(entry.id);
+				if IsDefined(mappin) && mappin.IsActive() {
+					if quests && mappin.IsQuestMappin() {
+						ArrayPush(this.m_questIDs, mappin.GetEntityID());
+						ArrayPush(this.m_questPositions, entry.worldPosition);
+					} else if activities && LootVacuumLooter.IsActivityVariant(mappin.GetVariant()) {
+						ArrayPush(this.m_activityPositions, entry.worldPosition);
+					}
 				}
 			}
 		}
 	}
 
 	private func ReadObjectives(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
-		if config.objectiveDistance <= 0.0 || query.trusted {
+		if query.trusted {
+			return;
+		}
+		if config.objectiveDistance <= 0.0 {
 			ArrayClear(this.m_objectivePositions);
+			this.m_objectivesRead = 0.0;
 			return;
 		}
 		let now = EngineTime.ToFloat(GameInstance.GetSimTime(player.GetGame()));
-		if this.m_objectivesRead > 0.0 && now >= this.m_objectivesRead && now - this.m_objectivesRead < 2.0 {
+		if LootVacuumLooter.IsFresh(this.m_objectivesRead, now, 2.0, this.m_objectivesCenter, query.center) {
 			return;
 		}
 		this.m_objectivesRead = now;
+		this.m_objectivesCenter = query.center;
 		ArrayClear(this.m_objectivePositions);
+		let limit = LootVacuumLooter.ReadRadius(query, config.objectiveDistance);
+		limit *= limit;
 		let journal = GameInstance.GetJournalManager(player.GetGame());
 		let mappins = GameInstance.GetMappinSystem(player.GetGame());
 		let filter: JournalRequestStateFilter;
@@ -451,8 +487,9 @@ public class LootVacuumLooter {
 						let positions: array<Vector3>;
 						if mappins.GetQuestMappinPositionsByObjective(Cast<Uint32>(journal.GetEntryHash(objective)), positions) {
 							for position in positions {
-								if AbsF(position.X) > 1.0 || AbsF(position.Y) > 1.0 {
-									ArrayPush(this.m_objectivePositions, Vector4.Vector3To4(position));
+								let point = Vector4.Vector3To4(position);
+								if (AbsF(position.X) > 1.0 || AbsF(position.Y) > 1.0) && Vector4.DistanceSquared(point, query.center) <= limit {
+									ArrayPush(this.m_objectivePositions, point);
 								}
 							}
 						}
@@ -559,7 +596,9 @@ public class LootVacuumLooter {
 			}
 			report.items += taken;
 			report.sources += 1;
-			report.lootedFarthest = MaxF(report.lootedFarthest, Vector4.Distance(source.GetWorldPosition(), player.GetWorldPosition()));
+			if report.detailed {
+				report.lootedFarthest = MaxF(report.lootedFarthest, Vector4.Distance(source.GetWorldPosition(), player.GetWorldPosition()));
+			}
 		}
 	}
 
@@ -935,6 +974,15 @@ public class LootVacuumLooter {
 			default:
 				return false;
 		}
+	}
+
+	private static func IsFresh(read: Float, now: Float, maxAge: Float, center: Vector4, current: Vector4) -> Bool {
+		return read > 0.0 && now >= read && now - read < maxAge && Vector4.DistanceSquared(center, current) < 100.0;
+	}
+
+	private static func ReadRadius(query: ref<LootVacuumQuery>, distance: Float) -> Float {
+		let height = query.height > 0.0 ? query.height : 50.0;
+		return SqrtF(query.range * query.range + height * height) + distance + 20.0;
 	}
 
 	private static func Nearest(positions: array<Vector4>, owners: array<EntityID>, ignored: EntityID, position: Vector4) -> Float {

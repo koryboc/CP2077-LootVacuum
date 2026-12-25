@@ -633,5 +633,7 @@
   "LootVacuum-Reason-ItemType": "item type off",
   "LootVacuum-Reason-Quality": "quality too low",
   "LootVacuum-Reason-Owned": "already owned",
-  "LootVacuum-Reason-CarryFull": "too heavy"
+  "LootVacuum-Reason-CarryFull": "too heavy",
+  "LootVacuum-Label-Autosaves": "Pending autosaves dropped",
+  "LootVacuum-Text-Triggered": "triggered"
 }

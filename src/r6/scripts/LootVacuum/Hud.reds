@@ -59,6 +59,7 @@ public class LootVacuumHud {
 	private let m_showUpgraded: Bool;
 	private let m_showLeft: Bool;
 	private let m_showKills: Bool;
+	private let m_showAutosaves: Bool;
 	private let m_showQuest: Bool;
 	private let m_textNone: String;
 	private let m_textOn: String;
@@ -98,6 +99,7 @@ public class LootVacuumHud {
 		this.m_showUpgraded = config.CanUpgrade();
 		this.m_showLeft = config.respectCarryCapacity;
 		this.m_showKills = config.LootsAfterKills();
+		this.m_showAutosaves = config.fewerAutosaves;
 		this.m_showQuest = config.protectQuestMarked || config.questMarkerDistance > 0.0;
 		this.m_textNone = GetLocalizedTextByKey(n"LootVacuum-Text-None");
 		this.m_textOn = GetLocalizedTextByKey(n"LootVacuum-Text-On");
@@ -105,9 +107,11 @@ public class LootVacuumHud {
 		this.m_textAuto = GetLocalizedTextByKey(n"LootVacuum-Text-Auto");
 		this.m_textPaused = GetLocalizedTextByKey(n"LootVacuum-Text-Paused");
 		this.BuildWidget();
-		this.BuildPanel();
 		this.m_widget.Reparent(window);
-		this.m_panel.Reparent(window);
+		if config.panelEnabled {
+			this.BuildPanel();
+			this.m_panel.Reparent(window);
+		}
 		this.m_window = window;
 		return true;
 	}
@@ -272,6 +276,7 @@ public class LootVacuumHud {
 		row = this.PutIf(row, this.m_showConverted || totals.converted > 0, IntToString(totals.converted));
 		row = this.PutIf(row, this.m_showUpgraded || totals.upgraded > 0, IntToString(totals.upgraded));
 		row = this.PutIf(row, this.m_showLeft || totals.left > 0, IntToString(totals.left));
+		row = this.PutIf(row, this.m_showAutosaves || totals.autosavesDropped > 0, IntToString(totals.autosavesDropped));
 		row = this.Put(row, this.SkippedText(totals));
 		row = this.Put(row, this.DistanceText(state.lootedFarthest));
 		this.PutIf(row, this.m_showKills || state.lootedFarthestKill > 0.0, this.DistanceText(state.lootedFarthestKill));
@@ -300,6 +305,7 @@ public class LootVacuumHud {
 		row = this.PutIf(row, this.m_showConverted || report.converted > 0, IntToString(report.converted));
 		row = this.PutIf(row, this.m_showUpgraded || report.upgraded > 0, IntToString(report.upgraded));
 		row = this.PutIf(row, this.m_showLeft || report.left > 0, IntToString(report.left));
+		row = this.PutIf(row, this.m_showAutosaves || report.autosavesDropped > 0, report.autosavesDropped > 0 ? GetLocalizedTextByKey(n"LootVacuum-Text-Triggered") : this.m_textNone);
 		this.Put(row, this.SkippedText(report));
 	}
 
@@ -479,6 +485,7 @@ public class LootVacuumHud {
 			n"LootVacuum-Label-Converted",
 			n"LootVacuum-Label-Upgraded",
 			n"LootVacuum-Label-LastLeft",
+			n"LootVacuum-Label-Autosaves",
 			n"LootVacuum-Label-LastSkipped",
 			n"LootVacuum-Label-LootedNormal",
 			n"LootVacuum-Label-LootedKill"
@@ -496,6 +503,7 @@ public class LootVacuumHud {
 			n"LootVacuum-Label-Converted",
 			n"LootVacuum-Label-Upgraded",
 			n"LootVacuum-Label-LastLeft",
+			n"LootVacuum-Label-Autosaves",
 			n"LootVacuum-Label-LastSkipped"
 		]);
 

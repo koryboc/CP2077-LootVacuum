@@ -633,5 +633,7 @@
   "LootVacuum-Reason-ItemType": "Gegenstandsart aus",
   "LootVacuum-Reason-Quality": "Qualität zu niedrig",
   "LootVacuum-Reason-Owned": "schon vorhanden",
-  "LootVacuum-Reason-CarryFull": "zu schwer"
+  "LootVacuum-Reason-CarryFull": "zu schwer",
+  "LootVacuum-Label-Autosaves": "Wartende Autosaves verworfen",
+  "LootVacuum-Text-Triggered": "ausgelöst"
 }

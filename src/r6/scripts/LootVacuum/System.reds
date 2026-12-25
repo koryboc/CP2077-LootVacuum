@@ -127,6 +127,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 		if previous.range != this.m_config.range || NotEquals(previous.limitHeight, this.m_config.limitHeight) || previous.height != this.m_config.height {
 			this.m_lootedFarthest = 0.0;
 		}
+		if NotEquals(previous.panelEnabled, this.m_config.panelEnabled) {
+			this.ClearPanelData();
+		}
 		this.m_totalsVersion += 1;
 		this.TrimRuns();
 		if !this.m_config.enabled {
@@ -223,13 +226,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		this.CancelKills();
 		this.m_pauseKey = n"";
 		this.m_looted = false;
-		ArrayClear(this.m_runs);
-		this.m_runCount = 0;
-		this.m_pinnedRun = 0;
-		this.m_inspection = null;
-		this.m_trackedEntry = null;
-		this.m_trackedTitle = "";
-		this.ResetCounters();
+		this.ClearPanelData();
 		ArrayClear(this.m_seenIDs);
 		ArrayClear(this.m_vacuumedWeapons);
 		ArrayClear(this.m_skippedIDs);
@@ -443,6 +440,16 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 	}
 
+	private func ClearPanelData() -> Void {
+		ArrayClear(this.m_runs);
+		this.m_runCount = 0;
+		this.m_pinnedRun = 0;
+		this.m_inspection = null;
+		this.m_trackedEntry = null;
+		this.m_trackedTitle = "";
+		this.ResetCounters();
+	}
+
 	private func ResetCounters() -> Void {
 		this.m_totals = new LootVacuumReport();
 		this.m_totalsVersion += 1;
@@ -561,8 +568,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 			return;
 		}
 
-		let report = new LootVacuumReport();
-		report.triggerKey = n"LootVacuum-Trigger-Kill";
+		let report = this.NewReport(n"LootVacuum-Trigger-Kill");
 
 		let bodyQuery = new LootVacuumQuery();
 		bodyQuery.center = body.GetWorldPosition();
@@ -714,11 +720,17 @@ public class LootVacuumSystem extends ScriptableSystem {
 		let reachHeight = query.height > 0.0 ? query.height : 50.0;
 		let sources = this.FindSources(player, SqrtF(query.range * query.range + reachHeight * reachHeight));
 
-		let report = new LootVacuumReport();
-		report.triggerKey = triggerKey;
+		let report = this.NewReport(triggerKey);
 		this.m_looter.Run(player, config, sources, query, report);
 		this.RememberSkipped(report);
 		this.FinishReport(report, summary);
+		return report;
+	}
+
+	private func NewReport(triggerKey: CName) -> ref<LootVacuumReport> {
+		let report = new LootVacuumReport();
+		report.triggerKey = triggerKey;
+		report.detailed = this.m_config.panelEnabled;
 		return report;
 	}
 
@@ -744,21 +756,25 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 	private func FinishReport(report: ref<LootVacuumReport>, summary: Bool) -> Void {
 		let config = this.m_config;
-		if !report.IsEmpty() {
+		if report.valuable && config.fewerAutosaves {
+			GameInstance.GetAutoSaveSystem(this.GetGameInstance()).InvalidateAutoSaveRequests();
+			report.autosavesDropped = 1;
+		}
+		if report.detailed && !report.IsEmpty() {
 			this.RecordRun(report);
 			this.m_totals.Add(report);
+			if Equals(report.triggerKey, n"LootVacuum-Trigger-Kill") {
+				this.m_lootedFarthestKill = MaxF(this.m_lootedFarthestKill, report.lootedFarthest);
+			} else {
+				this.m_lootedFarthest = MaxF(this.m_lootedFarthest, report.lootedFarthest);
+			}
+			this.m_totalsVersion += 1;
 		}
-		this.m_totalsVersion += 1;
 		for id in report.seenIDs {
 			ArrayPush(this.m_seenIDs, id);
 		}
 		for id in report.weaponIDs {
 			ArrayPush(this.m_vacuumedWeapons, id);
-		}
-		if Equals(report.triggerKey, n"LootVacuum-Trigger-Kill") {
-			this.m_lootedFarthestKill = MaxF(this.m_lootedFarthestKill, report.lootedFarthest);
-		} else {
-			this.m_lootedFarthest = MaxF(this.m_lootedFarthest, report.lootedFarthest);
 		}
 		if report.items > 0 {
 			if config.lootSound {
@@ -777,9 +793,6 @@ public class LootVacuumSystem extends ScriptableSystem {
 				}
 				this.ShowMessage(text, SimpleMessageType.Neutral);
 			}
-		}
-		if report.valuable && config.fewerAutosaves {
-			GameInstance.GetAutoSaveSystem(this.GetGameInstance()).InvalidateAutoSaveRequests();
 		}
 		if report.carryFull && config.messageCarry {
 			this.ShowMessage(StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-CarryFull"), "{count}", IntToString(report.left)), SimpleMessageType.Negative);
