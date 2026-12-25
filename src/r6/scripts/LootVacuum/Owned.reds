@@ -41,7 +41,7 @@ public class LootVacuumOwned {
 		for item in items {
 			if IsDefined(item) && LootVacuumOwned.IsUnique(config, LootVacuumLooter.GetGroup(item)) {
 				let id = item.GetID();
-				let movable = !RPGManager.IsItemEquipped(player, id) && !RPGManager.IsItemIconic(item) && !item.HasTag(n"Quest");
+				let movable = !RPGManager.IsItemEquipped(player, id) && !LootVacuumLooter.IsProtected(item);
 				this.Add(LootVacuumUpgrader.FamilyKey(id), id, LootVacuumLooter.ItemRank(item), movable);
 			}
 		}

@@ -338,41 +338,6 @@ public class LootVacuumLooter {
 		return false;
 	}
 
-	private static func IsCounted(group: LootVacuumItemGroup) -> Bool {
-		switch group {
-			case LootVacuumItemGroup.Money:
-			case LootVacuumItemGroup.Crafting:
-			case LootVacuumItemGroup.Ammo:
-				return true;
-			default:
-				return false;
-		}
-	}
-
-	private static func IsActivityVariant(variant: gamedataMappinVariant) -> Bool {
-		switch variant {
-			case gamedataMappinVariant.HiddenStashVariant:
-			case gamedataMappinVariant.MinorActivityVariant:
-			case gamedataMappinVariant.Zzz06_NCPDGigVariant:
-			case gamedataMappinVariant.Zzz12_WorldEncounterVariant:
-			case gamedataMappinVariant.BountyHuntVariant:
-			case gamedataMappinVariant.FocusClueVariant:
-			case gamedataMappinVariant.ImportantInteractionVariant:
-				return true;
-			default:
-				return false;
-		}
-	}
-
-	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool {
-		for item in items {
-			if IsDefined(item) && item.HasTag(n"Quest") {
-				return true;
-			}
-		}
-		return false;
-	}
-
 	private func IsInSight(source: ref<GameObject>, offset: Float) -> Bool {
 		let player = this.m_player;
 		if !IsDefined(player) {
@@ -447,7 +412,7 @@ public class LootVacuumLooter {
 		if config.skipHiddenItems && !LootVacuumLooter.IsCounted(group) && (item.HasTag(n"HideInUI") || item.HasTag(n"TppHead") || item.HasTag(n"base_fists")) {
 			return false;
 		}
-		if !config.itemQuest && (item.HasTag(n"Quest") || LootVacuumLooter.IsQuestShard(this.m_player, item.GetID())) {
+		if !config.itemQuest && (item.HasTag(n"Quest") || Equals(group, LootVacuumItemGroup.Readables) && LootVacuumLooter.IsQuestShard(this.m_player, item.GetID())) {
 			return false;
 		}
 		if !config.itemIllegal && item.HasTag(n"IllegalItem") {
@@ -597,7 +562,7 @@ public class LootVacuumLooter {
 		if unique {
 			this.m_owned.Add(key, id, rank, true);
 		}
-		if this.ReadShard(id) || this.ShouldMarkSeen(id, group) {
+		if this.ReadShard(id) || this.ShouldMarkSeen(taken, group) {
 			this.MarkSeen(id, report);
 		}
 		return true;
@@ -666,12 +631,7 @@ public class LootVacuumLooter {
 		return known;
 	}
 
-	private func ShouldMarkSeen(id: ItemID, group: LootVacuumItemGroup) -> Bool {
-		let player = this.m_player;
-		if !IsDefined(player) {
-			return false;
-		}
-		let item = GameInstance.GetTransactionSystem(player.GetGame()).GetItemData(player, id);
+	private func ShouldMarkSeen(item: wref<gameItemData>, group: LootVacuumItemGroup) -> Bool {
 		if !IsDefined(item) {
 			return false;
 		}
@@ -744,6 +704,41 @@ public class LootVacuumLooter {
 		let request = new UIScriptableSystemInventoryInspectItem();
 		request.itemID = id;
 		ui.QueueRequest(request);
+	}
+
+	private static func IsCounted(group: LootVacuumItemGroup) -> Bool {
+		switch group {
+			case LootVacuumItemGroup.Money:
+			case LootVacuumItemGroup.Crafting:
+			case LootVacuumItemGroup.Ammo:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private static func IsActivityVariant(variant: gamedataMappinVariant) -> Bool {
+		switch variant {
+			case gamedataMappinVariant.HiddenStashVariant:
+			case gamedataMappinVariant.MinorActivityVariant:
+			case gamedataMappinVariant.Zzz06_NCPDGigVariant:
+			case gamedataMappinVariant.Zzz12_WorldEncounterVariant:
+			case gamedataMappinVariant.BountyHuntVariant:
+			case gamedataMappinVariant.FocusClueVariant:
+			case gamedataMappinVariant.ImportantInteractionVariant:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool {
+		for item in items {
+			if IsDefined(item) && item.HasTag(n"Quest") {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static func GetKind(source: ref<GameObject>) -> LootVacuumSourceKind {

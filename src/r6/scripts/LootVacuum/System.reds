@@ -220,7 +220,16 @@ public class LootVacuumSystem extends ScriptableSystem {
 		let callbacks = GameInstance.GetCallbackSystem();
 		let attach = callbacks.RegisterCallback(n"Entity/Attach", this, n"OnLootAttached");
 		let detach = callbacks.RegisterCallback(n"Entity/Detach", this, n"OnLootDetached");
-		for type in [n"gameLootContainerBase", n"gameContainerObjectBase", n"ContainerObjectSingleItem", n"LootContainerObjectAnimatedByTransform", n"LootContainerObjectAnimatedByTransformWithFlare", n"gameLootBag", n"gameItemDropObject"] {
+		let types = [
+			n"gameLootContainerBase",
+			n"gameContainerObjectBase",
+			n"ContainerObjectSingleItem",
+			n"LootContainerObjectAnimatedByTransform",
+			n"LootContainerObjectAnimatedByTransformWithFlare",
+			n"gameLootBag",
+			n"gameItemDropObject"
+		];
+		for type in types {
 			attach.AddTarget(EntityTarget.Type(type));
 			detach.AddTarget(EntityTarget.Type(type));
 		}
@@ -239,19 +248,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 	private cb func OnLootAttached(event: ref<EntityLifecycleEvent>) {
 		let source = event.GetEntity() as GameObject;
-		if IsDefined(source) && !LootVacuumLooter.Contains(this.m_registered, source) {
+		if IsDefined(source) {
 			ArrayPush(this.m_registered, source);
 		}
-	}
-
-	private cb func OnStashAttached(event: ref<EntityLifecycleEvent>) {
-		this.m_stash = event.GetEntity() as GameObject;
-		this.m_looter.ReadStash(this.m_stash);
-	}
-
-	private cb func OnStashDetached(event: ref<EntityLifecycleEvent>) {
-		this.m_looter.ReadStash(event.GetEntity() as GameObject);
-		this.m_stash = null;
 	}
 
 	private cb func OnLootDetached(event: ref<EntityLifecycleEvent>) {
@@ -265,6 +264,16 @@ public class LootVacuumSystem extends ScriptableSystem {
 			}
 			i -= 1;
 		}
+	}
+
+	private cb func OnStashAttached(event: ref<EntityLifecycleEvent>) {
+		this.m_stash = event.GetEntity() as GameObject;
+		this.m_looter.ReadStash(this.m_stash);
+	}
+
+	private cb func OnStashDetached(event: ref<EntityLifecycleEvent>) {
+		this.m_looter.ReadStash(event.GetEntity() as GameObject);
+		this.m_stash = null;
 	}
 
 	private func Schedule(kind: LootVacuumTimerKind, delay: Float) -> Void {
