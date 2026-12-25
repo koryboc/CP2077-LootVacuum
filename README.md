@@ -251,6 +251,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | After Vacuuming | Default |
 | --- | --- |
 | Open Containers | on |
+| Loot Sound | off |
 
 | Widget | Default |
 | --- | --- |

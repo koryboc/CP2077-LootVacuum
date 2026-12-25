@@ -437,6 +437,8 @@
   "LootVacuum-Category-AfterVacuuming": "Nach dem Einsaugen",
   "LootVacuum-Setting-openContainers": "Behälter öffnen",
   "LootVacuum-Setting-openContainers-Description": "Öffnet den Deckel von Kisten und Boxen, die eingesaugt werden, als hättest du sie selbst geöffnet.",
+  "LootVacuum-Setting-lootSound": "Loot-Geräusch",
+  "LootVacuum-Setting-lootSound-Description": "Spielt einmal das Loot-Geräusch des Spiels, wenn etwas eingesaugt wurde.",
   "LootVacuum-Category-Widget": "Anzeige",
   "LootVacuum-Setting-widgetEnabled": "Anzeige einblenden",
   "LootVacuum-Setting-widgetEnabled-Description": "Zeigt eine kleine Anzeige mit dem Zustand des Saugroboters und den eingesaugten Gegenständen.",

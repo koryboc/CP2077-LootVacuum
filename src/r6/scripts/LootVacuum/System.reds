@@ -660,6 +660,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.m_lootedFarthest = MaxF(this.m_lootedFarthest, report.lootedFarthest);
 		}
 		if report.items > 0 {
+			if config.lootSound {
+				GameInstance.GetAudioSystem(this.GetGameInstance()).Play(n"ui_loot_take_all");
+			}
 			this.m_lootedCount = report.items;
 			this.m_looted = true;
 			this.Schedule(LootVacuumTimerKind.LootedEnd, 2.5);

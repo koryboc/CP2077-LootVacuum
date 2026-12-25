@@ -1525,6 +1525,13 @@ public class LootVacuumConfig {
 	public let openContainers: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AfterVacuuming")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootSound")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootSound-Description")
+	public let lootSound: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
 	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetEnabled")
