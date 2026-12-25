@@ -561,7 +561,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.Cancel(LootVacuumTimerKind.Auto);
 		}
 		if notify && this.m_config.messageMode {
-			this.ShowMessage(GetLocalizedTextByKey(auto ? n"LootVacuum-Message-AutoOn" : n"LootVacuum-Message-AutoOff"), auto ? SimpleMessageType.Relic : SimpleMessageType.Neutral);
+			this.ShowMessage(GetLocalizedTextByKey(auto ? n"LootVacuum-Message-AutoOn" : n"LootVacuum-Message-AutoOff"), auto ? SimpleMessageType.Relic : SimpleMessageType.Negative);
 		}
 		this.RefreshHud();
 	}
@@ -573,13 +573,13 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 		if this.m_config.manualUsesSituations && IsNameValid(this.GetPauseKey(player)) {
 			if this.m_config.messageOnce {
-				this.ShowMessage(GetLocalizedTextByKey(n"LootVacuum-Message-Paused"), SimpleMessageType.Neutral);
+				this.ShowMessage(GetLocalizedTextByKey(n"LootVacuum-Message-Paused"), SimpleMessageType.Negative);
 			}
 			return;
 		}
 		let report = this.RunVacuum(player, n"LootVacuum-Trigger-Once", this.m_config.messageOnce, false);
 		if report.items == 0 && !report.carryFull && this.m_config.messageOnce {
-			this.ShowMessage(GetLocalizedTextByKey(n"LootVacuum-Message-Nothing"), SimpleMessageType.Neutral);
+			this.ShowMessage(GetLocalizedTextByKey(n"LootVacuum-Message-Nothing"), SimpleMessageType.Negative);
 		}
 	}
 
