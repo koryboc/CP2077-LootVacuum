@@ -62,8 +62,8 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Range | 20 meters |
 | Limit Height | on |
 | &nbsp;&nbsp;&nbsp;&nbsp;Height | 3 meters |
-| Require Line Of Sight | on |
-| &nbsp;&nbsp;&nbsp;&nbsp;Sight Check Starts At | 1.2 meters |
+| Only What V Sees | on |
+| &nbsp;&nbsp;&nbsp;&nbsp;Check Sight From | 1.2 meters |
 | Nearest First | on |
 | Respect Carry Capacity | on |
 
