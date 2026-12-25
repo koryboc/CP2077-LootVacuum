@@ -439,6 +439,8 @@
   "LootVacuum-Setting-openContainers-Description": "Opens the lid of crates and boxes that are vacuumed up, as if you had opened them yourself.",
   "LootVacuum-Setting-lootSound": "Loot Sound",
   "LootVacuum-Setting-lootSound-Description": "Plays the game's loot sound once each time something is vacuumed up.",
+  "LootVacuum-Setting-fewerAutosaves": "Fewer Autosaves",
+  "LootVacuum-Setting-fewerAutosaves-Description": "The game makes an autosave whenever V picks up a legendary or iconic item, which can happen very often while vacuuming. This cancels those autosaves right after vacuuming. Autosaves the game happens to plan at the same moment may be cancelled too, so it is off by default.",
   "LootVacuum-Category-Widget": "Widget",
   "LootVacuum-Setting-widgetEnabled": "Show Widget",
   "LootVacuum-Setting-widgetEnabled-Description": "Shows a small label with the state of the robot vacuum and the items vacuumed up.",

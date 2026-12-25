@@ -1532,6 +1532,13 @@ public class LootVacuumConfig {
 	public let lootSound: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AfterVacuuming")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-fewerAutosaves")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-fewerAutosaves-Description")
+	public let fewerAutosaves: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
 	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetEnabled")

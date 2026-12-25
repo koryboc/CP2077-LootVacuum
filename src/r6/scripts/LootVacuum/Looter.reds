@@ -58,6 +58,7 @@ public class LootVacuumReport {
 	public let earned: Int32;
 	public let disassembled: Int32;
 	public let carryFull: Bool;
+	public let valuable: Bool;
 	public let failed: Bool;
 	public let reasons: array<CName>;
 	public let reasonCounts: array<Int32>;
@@ -534,6 +535,7 @@ public class LootVacuumLooter {
 		let player = this.m_player;
 		let config = this.m_config;
 		let id = item.GetID();
+		let iconic = RPGManager.IsItemIconic(item);
 		let protected = LootVacuumLooter.IsProtected(item);
 		let rank = LootVacuumLooter.ItemRank(item);
 		let expected = protected ? rank : Max(rank, LootVacuumUpgrader.UpgradeTarget(config, group));
@@ -566,6 +568,9 @@ public class LootVacuumLooter {
 			report.failed = true;
 			report.left += 1;
 			return false;
+		}
+		if rank >= 4 || iconic {
+			report.valuable = true;
 		}
 		id = LootVacuumUpgrader.Upgrade(player, config, id, group);
 		if Equals(group, LootVacuumItemGroup.Weapons) && !ArrayContains(report.weaponIDs, id) {

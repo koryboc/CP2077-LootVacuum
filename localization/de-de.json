@@ -439,6 +439,8 @@
   "LootVacuum-Setting-openContainers-Description": "Öffnet den Deckel von Kisten und Boxen, die eingesaugt werden, als hättest du sie selbst geöffnet.",
   "LootVacuum-Setting-lootSound": "Loot-Geräusch",
   "LootVacuum-Setting-lootSound-Description": "Spielt einmal das Loot-Geräusch des Spiels, wenn etwas eingesaugt wurde.",
+  "LootVacuum-Setting-fewerAutosaves": "Weniger Autosaves",
+  "LootVacuum-Setting-fewerAutosaves-Description": "Das Spiel legt jedes Mal einen Autosave an, wenn V einen legendären oder ikonischen Gegenstand aufhebt, und beim Einsaugen kann das sehr oft passieren. Diese Option bricht solche Autosaves direkt nach dem Einsaugen ab. Autosaves, die das Spiel im selben Moment geplant hat, können dabei ebenfalls verfallen, deshalb ist sie standardmäßig aus.",
   "LootVacuum-Category-Widget": "Anzeige",
   "LootVacuum-Setting-widgetEnabled": "Anzeige einblenden",
   "LootVacuum-Setting-widgetEnabled-Description": "Zeigt eine kleine Anzeige mit dem Zustand des Saugroboters und den eingesaugten Gegenständen.",

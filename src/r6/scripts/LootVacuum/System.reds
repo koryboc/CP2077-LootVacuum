@@ -677,6 +677,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 				this.ShowMessage(text, SimpleMessageType.Neutral);
 			}
 		}
+		if report.valuable && config.fewerAutosaves {
+			GameInstance.GetAutoSaveSystem(this.GetGameInstance()).InvalidateAutoSaveRequests();
+		}
 		if report.carryFull && config.messageCarry {
 			this.ShowMessage(StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-CarryFull"), "{count}", IntToString(report.left)), SimpleMessageType.Negative);
 		}
