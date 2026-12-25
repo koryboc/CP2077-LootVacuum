@@ -22,7 +22,7 @@ public class LootVacuumOwned {
 		for item in items {
 			if IsDefined(item) && LootVacuumOwned.IsGear(LootVacuumLooter.GetGroup(item)) {
 				ArrayPush(this.m_stashKeys, LootVacuumUpgrader.FamilyKey(item.GetID()));
-				ArrayPush(this.m_stashRanks, LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item)));
+				ArrayPush(this.m_stashRanks, LootVacuumLooter.ItemRank(item));
 			}
 		}
 	}
@@ -42,7 +42,7 @@ public class LootVacuumOwned {
 			if IsDefined(item) && LootVacuumOwned.IsUnique(config, LootVacuumLooter.GetGroup(item)) {
 				let id = item.GetID();
 				let movable = !RPGManager.IsItemEquipped(player, id) && !RPGManager.IsItemIconic(item) && !item.HasTag(n"Quest");
-				this.Add(LootVacuumUpgrader.FamilyKey(id), id, LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item)), movable);
+				this.Add(LootVacuumUpgrader.FamilyKey(id), id, LootVacuumLooter.ItemRank(item), movable);
 			}
 		}
 	}

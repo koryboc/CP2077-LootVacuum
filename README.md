@@ -109,6 +109,8 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Locked Containers | off |
 | Disabled Containers | off |
 | Sources With Quest Items | off |
+| Quest Marked Sources | off |
+| Airdrops | off |
 
 | Items: Gear | Default |
 | --- | --- |

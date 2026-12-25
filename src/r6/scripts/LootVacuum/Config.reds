@@ -519,6 +519,20 @@ public class LootVacuumConfig {
 	public let lootSourcesWithQuestItems: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Sources")
+	@runtimeProperty("ModSettings.category.order", "6")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootQuestMarked")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootQuestMarked-Description")
+	public let lootQuestMarked: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Sources")
+	@runtimeProperty("ModSettings.category.order", "6")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootAirdrops")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootAirdrops-Description")
+	public let lootAirdrops: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-ItemsGear")
 	@runtimeProperty("ModSettings.category.order", "7")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-itemWeapons")

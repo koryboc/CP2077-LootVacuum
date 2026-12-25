@@ -92,6 +92,8 @@ public class LootVacuumLooter {
 	private let m_player: wref<PlayerPuppet>;
 	private let m_weight: Float;
 	private let m_capacity: Float;
+	private let m_questIDs: array<EntityID>;
+	private let m_questPositions: array<Vector4>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
 
@@ -100,6 +102,7 @@ public class LootVacuumLooter {
 		this.m_player = player;
 		this.ReadWeight(player);
 		this.m_converter.Refresh(config);
+		this.ReadQuestSites(player, config, query);
 
 		let candidates: array<wref<GameObject>>;
 		let distances: array<Float>;
@@ -187,6 +190,9 @@ public class LootVacuumLooter {
 		if !this.m_config.lootSourcesWithQuestItems && LootVacuumLooter.HoldsQuestItem(items) {
 			return n"LootVacuum-Reason-QuestItem";
 		}
+		if !this.m_config.lootQuestMarked && this.IsQuestSite(source) {
+			return n"LootVacuum-Reason-QuestSite";
+		}
 		if query.sight && !this.IsInSight(source, query.sightOffset) {
 			return n"LootVacuum-Reason-Sight";
 		}
@@ -205,7 +211,13 @@ public class LootVacuumLooter {
 		}
 		if Equals(kind, LootVacuumSourceKind.Container) || Equals(kind, LootVacuumSourceKind.SingleItem) {
 			let enabled = Equals(kind, LootVacuumSourceKind.SingleItem) ? config.lootSingleItemContainers : config.lootContainers;
-			return checkKind && !enabled ? n"LootVacuum-Reason-Kind" : this.CheckContainer(source as gameLootContainerBase);
+			if checkKind && !enabled {
+				return n"LootVacuum-Reason-Kind";
+			}
+			if checkKind && !config.lootAirdrops && IsDefined(source as LootContainerObjectAnimatedByTransformWithFlare) {
+				return n"LootVacuum-Reason-Airdrop";
+			}
+			return this.CheckContainer(source as gameLootContainerBase);
 		}
 		if Equals(kind, LootVacuumSourceKind.Dropped) {
 			return checkKind && !config.lootDropped ? n"LootVacuum-Reason-Kind" : n"";
@@ -235,6 +247,35 @@ public class LootVacuumLooter {
 			return n"LootVacuum-Reason-Locked";
 		}
 		return n"";
+	}
+
+	private func ReadQuestSites(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
+		ArrayClear(this.m_questIDs);
+		ArrayClear(this.m_questPositions);
+		if config.lootQuestMarked || query.trusted {
+			return;
+		}
+		let mappins: array<ref<IMappin>>;
+		GameInstance.GetMappinSystem(player.GetGame()).GetMappins(gamemappinsMappinTargetType.World, mappins);
+		for mappin in mappins {
+			if IsDefined(mappin) && mappin.IsActive() && mappin.IsQuestMappin() {
+				ArrayPush(this.m_questIDs, mappin.GetEntityID());
+				ArrayPush(this.m_questPositions, mappin.GetWorldPosition());
+			}
+		}
+	}
+
+	private func IsQuestSite(source: ref<GameObject>) -> Bool {
+		if LootVacuumLooter.ContainsID(this.m_questIDs, source.GetEntityID()) {
+			return true;
+		}
+		let position = source.GetWorldPosition();
+		for marker in this.m_questPositions {
+			if Vector4.DistanceSquared(marker, position) <= 1.0 {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool {
@@ -316,7 +357,7 @@ public class LootVacuumLooter {
 		if config.skipHiddenItems && (item.HasTag(n"HideInUI") || item.HasTag(n"TppHead") || item.HasTag(n"base_fists")) {
 			return false;
 		}
-		if !config.itemQuest && item.HasTag(n"Quest") {
+		if !config.itemQuest && (item.HasTag(n"Quest") || LootVacuumLooter.IsQuestShard(this.m_player, item.GetID())) {
 			return false;
 		}
 		if !config.itemIllegal && item.HasTag(n"IllegalItem") {
@@ -335,7 +376,7 @@ public class LootVacuumLooter {
 		if minimum <= 0 {
 			return true;
 		}
-		return LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item)) >= minimum;
+		return LootVacuumLooter.ItemRank(item) >= minimum;
 	}
 
 	private func MinQuality(group: LootVacuumItemGroup) -> Int32 {
@@ -404,8 +445,8 @@ public class LootVacuumLooter {
 		let player = this.m_player;
 		let config = this.m_config;
 		let id = item.GetID();
-		let protected = RPGManager.IsItemIconic(item) || item.HasTag(n"Quest");
-		let rank = LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item));
+		let protected = LootVacuumLooter.IsProtected(item);
+		let rank = LootVacuumLooter.ItemRank(item);
 		let expected = protected ? rank : Max(rank, LootVacuumUpgrader.UpgradeTarget(config, group));
 		let unique = !protected && LootVacuumOwned.IsUnique(config, group);
 		let key = "";
@@ -445,7 +486,7 @@ public class LootVacuumLooter {
 			id = this.m_converter.Convert(player, id, drink);
 		}
 		let taken = transactions.GetItemData(player, id);
-		rank = IsDefined(taken) ? LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(taken)) : rank;
+		rank = IsDefined(taken) ? LootVacuumLooter.ItemRank(taken) : rank;
 		action = IsDefined(taken) ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
 		if unique && IsDefined(taken) && Equals(action, LootVacuumRecycleAction.Keep) && this.m_owned.Count(key, id) >= LootVacuumOwned.Limit(player, taken, group) {
 			if rank > this.m_owned.WorstRank(key, id) {
@@ -478,7 +519,7 @@ public class LootVacuumLooter {
 		if !IsDefined(data) {
 			return;
 		}
-		let action = LootVacuumRecycler.Decide(this.m_player, this.m_config, data, group, LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(data)), false);
+		let action = LootVacuumRecycler.Decide(this.m_player, this.m_config, data, group, LootVacuumLooter.ItemRank(data), false);
 		if NotEquals(action, LootVacuumRecycleAction.Keep) {
 			this.Dispose(worse, action, report);
 			this.m_owned.Remove(worse);
@@ -548,7 +589,7 @@ public class LootVacuumLooter {
 		}
 		let upTo = this.SeenUpTo(group);
 		if upTo >= 0 {
-			return upTo > 0 && LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item)) < upTo;
+			return upTo > 0 && LootVacuumLooter.ItemRank(item) < upTo;
 		}
 		return this.SeenSwitch(group);
 	}
@@ -646,6 +687,26 @@ public class LootVacuumLooter {
 			if Equals(known, id) {
 				return true;
 			}
+		}
+		return false;
+	}
+
+	private static func IsQuestShard(player: ref<PlayerPuppet>, id: ItemID) -> Bool {
+		let action = ItemActionsHelper.GetReadAction(id);
+		if !IsDefined(action) || !IsDefined(player) {
+			return false;
+		}
+		let path = ReadAction.GetJournalEntryFromAction(action.GetID());
+		if StrLen(path) == 0 {
+			return false;
+		}
+		let journal = GameInstance.GetJournalManager(player.GetGame());
+		let entry = journal.GetEntryByString(path, "gameJournalOnscreen");
+		while IsDefined(entry) {
+			if IsDefined(entry as JournalQuest) {
+				return true;
+			}
+			entry = journal.GetParentEntry(entry);
 		}
 		return false;
 	}
@@ -751,6 +812,10 @@ public class LootVacuumLooter {
 		}
 		return LootVacuumItemGroup.Other;
 	}
+
+	public static func IsProtected(item: wref<gameItemData>) -> Bool = RPGManager.IsItemIconic(item) || item.HasTag(n"Quest");
+
+	public static func ItemRank(item: wref<gameItemData>) -> Int32 = LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item));
 
 	public static func QualityRank(quality: gamedataQuality) -> Int32 {
 		switch quality {

@@ -42,7 +42,7 @@ public abstract class LootVacuumUpgrader {
 		}
 		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
 		let item = transactions.GetItemData(player, id);
-		if !IsDefined(item) || RPGManager.IsItemIconic(item) || item.HasTag(n"Quest") {
+		if !IsDefined(item) || LootVacuumLooter.IsProtected(item) {
 			return id;
 		}
 		let target = LootVacuumUpgrader.UpgradeTarget(config, group);
