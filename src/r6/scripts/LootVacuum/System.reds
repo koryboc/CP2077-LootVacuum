@@ -74,6 +74,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private let m_pinBase: Int32;
 	private let m_totals: ref<LootVacuumReport>;
 	private let m_totalsVersion: Int32;
+	private let m_lootedFarthest: Float;
+	private let m_lootedFarthestKill: Float;
 	private let m_inspection: ref<LootVacuumInspection>;
 	private let m_inspectID: EntityID;
 	private let m_inspectTime: Float;
@@ -81,8 +83,6 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private let m_trackedTitle: String;
 	private let m_looted: Bool;
 	private let m_lootedCount: Int32;
-	private let m_lootedFarthest: Float;
-	private let m_lootedFarthestKill: Float;
 	private let m_seenIDs: array<ItemID>;
 	private let m_vacuumedWeapons: array<ItemID>;
 	private let m_skippedIDs: array<EntityID>;
@@ -686,7 +686,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		let sources = LootVacuumLooter.FindSources(player, distance);
 		let center = player.GetWorldPosition();
 		for source in this.m_registered {
-			if IsDefined(source) && Vector4.Distance(source.GetWorldPosition(), center) <= distance && !LootVacuumLooter.Contains(sources, source) {
+			if LootVacuumLooter.IsLootSource(source) && Vector4.Distance(source.GetWorldPosition(), center) <= distance && !LootVacuumLooter.Contains(sources, source) {
 				ArrayPush(sources, source);
 			}
 		}

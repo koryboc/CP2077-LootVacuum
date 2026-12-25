@@ -57,7 +57,7 @@ public class LootVacuumHud {
 	private let m_showDisassembled: Bool;
 	private let m_showConverted: Bool;
 	private let m_showUpgraded: Bool;
-	private let m_showLeft: Bool;
+	private let m_showCarry: Bool;
 	private let m_showKills: Bool;
 	private let m_showAutosaves: Bool;
 	private let m_showQuest: Bool;
@@ -97,7 +97,7 @@ public class LootVacuumHud {
 		this.m_showDisassembled = config.CanDisassemble();
 		this.m_showConverted = config.CanConvert();
 		this.m_showUpgraded = config.CanUpgrade();
-		this.m_showLeft = config.respectCarryCapacity;
+		this.m_showCarry = config.respectCarryCapacity;
 		this.m_showKills = config.LootsAfterKills();
 		this.m_showAutosaves = config.fewerAutosaves;
 		this.m_showQuest = config.protectQuestMarked || config.questMarkerDistance > 0.0;
@@ -203,21 +203,15 @@ public class LootVacuumHud {
 		row = this.PutIf(row, this.m_showKills || state.pendingKills > 0, IntToString(state.pendingKills));
 		row = this.PutIf(row, this.m_showQuest, StrLen(state.trackedQuest) > 0 ? state.trackedQuest : this.m_textNone);
 		row = this.Put(row, FloatToStringPrec(state.range, 1) + " / " + (state.height > 0.0 ? FloatToStringPrec(state.height, 1) : this.m_textNone));
-		this.PutIf(row, this.m_showLeft, FloatToStringPrec(state.weight, 0) + " / " + FloatToStringPrec(state.capacity, 0));
+		this.PutIf(row, this.m_showCarry, FloatToStringPrec(state.weight, 0) + " / " + FloatToStringPrec(state.capacity, 0));
 	}
 
 	private func UpdateTarget(inspection: ref<LootVacuumInspection>) -> Void {
-		let shown = IsDefined(inspection);
-		let row = this.m_targetRow;
-		if !shown {
-			while row < this.m_totalsRow {
-				this.SetRow(row, false, "");
-				row += 1;
-			}
+		if !IsDefined(inspection) {
+			this.HideRows(this.m_targetRow, this.m_totalsRow);
 			return;
 		}
-		this.SetRow(row, true, "");
-		row += 1;
+		let row = this.Put(this.m_targetRow, "");
 		let source = GetLocalizedTextByKey(LootVacuumHud.KindKey(inspection.kind)) + ", " + FloatToStringPrec(inspection.distance, 1) + " m";
 		if !inspection.inRange {
 			source += ", " + GetLocalizedTextByKey(n"LootVacuum-Text-OutOfRange");
@@ -227,18 +221,7 @@ public class LootVacuumHud {
 
 		let i = 0;
 		while i < ArraySize(inspection.checkActive) {
-			let reason = inspection.checkReasons[i];
-			let distance = inspection.checkDistances[i];
-			let suffix = distance >= 0.0 ? " (" + FloatToStringPrec(distance, 1) + " m)" : "";
-			if !inspection.checkActive[i] {
-				row = this.PutIf(row, false, "");
-			} else if IsNameValid(reason) {
-				this.SetValueColor(row, LootVacuumColorValue(LootVacuumColor.Red));
-				row = this.Put(row, GetLocalizedTextByKey(reason) + suffix);
-			} else {
-				this.SetValueColor(row, this.m_valueColor);
-				row = this.Put(row, GetLocalizedTextByKey(n"LootVacuum-Text-CheckClear") + suffix);
-			}
+			row = inspection.checkActive[i] ? this.PutCheck(row, inspection, i) : this.PutIf(row, false, "");
 			i += 1;
 		}
 
@@ -261,23 +244,25 @@ public class LootVacuumHud {
 			}
 			j += 1;
 		}
-		while row < this.m_totalsRow {
-			this.SetRow(row, false, "");
-			row += 1;
+		this.HideRows(row, this.m_totalsRow);
+	}
+
+	private func PutCheck(row: Int32, inspection: ref<LootVacuumInspection>, check: Int32) -> Int32 {
+		let reason = inspection.checkReasons[check];
+		let distance = inspection.checkDistances[check];
+		let detail = distance >= 0.0 ? FloatToStringPrec(distance, 1) + " m" : "";
+		if check == EnumInt(LootVacuumCheck.QuestNeighbor) && distance >= 0.0 {
+			detail += ", " + GetLocalizedTextByKey(LootVacuumHud.KindKey(inspection.neighborKind)) + ", " + inspection.neighborItem;
 		}
+		let suffix = StrLen(detail) > 0 ? " (" + detail + ")" : "";
+		let blocked = IsNameValid(reason);
+		this.SetValueColor(row, blocked ? LootVacuumColorValue(LootVacuumColor.Red) : this.m_valueColor);
+		return this.Put(row, (blocked ? GetLocalizedTextByKey(reason) : GetLocalizedTextByKey(n"LootVacuum-Text-CheckClear")) + suffix);
 	}
 
 	private func UpdateTotals(state: ref<LootVacuumHudState>) -> Void {
 		let totals = state.totals;
-		let row = this.m_totalsRow + 1;
-		row = this.Put(row, IntToString(totals.items));
-		row = this.PutIf(row, this.m_showSold || totals.sold > 0, IntToString(totals.sold) + " (" + IntToString(totals.earned) + ")");
-		row = this.PutIf(row, this.m_showDisassembled || totals.disassembled > 0, IntToString(totals.disassembled));
-		row = this.PutIf(row, this.m_showConverted || totals.converted > 0, IntToString(totals.converted));
-		row = this.PutIf(row, this.m_showUpgraded || totals.upgraded > 0, IntToString(totals.upgraded));
-		row = this.PutIf(row, this.m_showLeft || totals.left > 0, IntToString(totals.left));
-		row = this.PutIf(row, this.m_showAutosaves || totals.autosavesDropped > 0, IntToString(totals.autosavesDropped));
-		row = this.Put(row, this.SkippedText(totals));
+		let row = this.PutStats(this.m_totalsRow + 1, totals, IntToString(totals.autosavesDropped));
 		row = this.Put(row, this.DistanceText(state.lootedFarthest));
 		this.PutIf(row, this.m_showKills || state.lootedFarthestKill > 0.0, this.DistanceText(state.lootedFarthestKill));
 	}
@@ -290,26 +275,36 @@ public class LootVacuumHud {
 		this.SetText(this.m_values[this.m_runRow], state.pinned ? StrReplace(GetLocalizedTextByKey(n"LootVacuum-Text-NewRuns"), "{count}", IntToString(state.newRuns)) : " ");
 		let row = this.m_runRow + 1;
 		if !hasReport {
-			while row < ArraySize(this.m_labels) {
-				row = this.PutIf(row, false, "");
-			}
+			this.HideRows(row, ArraySize(this.m_labels));
 			return;
 		}
 		row = this.Put(row, GetLocalizedTextByKey(report.triggerKey));
 		row = this.Put(row, IntToString(report.engineFound));
 		row = this.Put(row, FloatToStringPrec(report.farthest, 1));
 		row = this.Put(row, IntToString(report.found));
+		this.PutStats(row, report, report.autosavesDropped > 0 ? GetLocalizedTextByKey(n"LootVacuum-Text-Triggered") : this.m_textNone);
+	}
+
+	private func PutStats(row: Int32, report: ref<LootVacuumReport>, autosaves: String) -> Int32 {
 		row = this.Put(row, IntToString(report.items));
 		row = this.PutIf(row, this.m_showSold || report.sold > 0, IntToString(report.sold) + " (" + IntToString(report.earned) + ")");
 		row = this.PutIf(row, this.m_showDisassembled || report.disassembled > 0, IntToString(report.disassembled));
 		row = this.PutIf(row, this.m_showConverted || report.converted > 0, IntToString(report.converted));
 		row = this.PutIf(row, this.m_showUpgraded || report.upgraded > 0, IntToString(report.upgraded));
-		row = this.PutIf(row, this.m_showLeft || report.left > 0, IntToString(report.left));
-		row = this.PutIf(row, this.m_showAutosaves || report.autosavesDropped > 0, report.autosavesDropped > 0 ? GetLocalizedTextByKey(n"LootVacuum-Text-Triggered") : this.m_textNone);
-		this.Put(row, this.SkippedText(report));
+		row = this.PutIf(row, this.m_showCarry || report.left > 0, IntToString(report.left));
+		row = this.PutIf(row, this.m_showAutosaves || report.autosavesDropped > 0, autosaves);
+		return this.Put(row, this.SkippedText(report));
 	}
 
 	private func Put(row: Int32, value: String) -> Int32 = this.PutIf(row, true, value);
+
+	private func HideRows(from: Int32, to: Int32) -> Void {
+		let row = from;
+		while row < to {
+			this.SetRow(row, false, "");
+			row += 1;
+		}
+	}
 
 	private func PutIf(row: Int32, visible: Bool, value: String) -> Int32 {
 		this.SetRow(row, visible, value);
@@ -334,8 +329,10 @@ public class LootVacuumHud {
 				return n"LootVacuum-Kind-SingleItem";
 			case LootVacuumSourceKind.Body:
 				return n"LootVacuum-Kind-Body";
-			default:
+			case LootVacuumSourceKind.Container:
 				return n"LootVacuum-Kind-Container";
+			default:
+				return n"LootVacuum-Kind-None";
 		}
 	}
 

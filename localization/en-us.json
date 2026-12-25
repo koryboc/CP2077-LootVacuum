@@ -635,5 +635,7 @@
   "LootVacuum-Reason-Owned": "already owned",
   "LootVacuum-Reason-CarryFull": "too heavy",
   "LootVacuum-Label-Autosaves": "Pending autosaves dropped",
-  "LootVacuum-Text-Triggered": "triggered"
+  "LootVacuum-Text-Triggered": "triggered",
+  "LootVacuum-Kind-None": "unknown source",
+  "LootVacuum-Text-Unnamed": "item without a name"
 }

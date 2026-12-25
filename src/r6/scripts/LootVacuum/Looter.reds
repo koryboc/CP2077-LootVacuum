@@ -141,6 +141,8 @@ public class LootVacuumInspection {
 	public let checkActive: array<Bool>;
 	public let checkReasons: array<CName>;
 	public let checkDistances: array<Float>;
+	public let neighborKind: LootVacuumSourceKind;
+	public let neighborItem: String;
 	public let itemNames: array<String>;
 	public let itemResults: array<String>;
 	public let itemLeft: array<Bool>;
@@ -154,15 +156,17 @@ public class LootVacuumLooter {
 	private let m_questIDs: array<EntityID>;
 	private let m_questPositions: array<Vector4>;
 	private let m_activityPositions: array<Vector4>;
-	private let m_holderIDs: array<EntityID>;
-	private let m_objectivePositions: array<Vector4>;
-	private let m_objectivesRead: Float;
 	private let m_sitesRead: Float;
 	private let m_sitesCenter: Vector4;
-	private let m_objectivesCenter: Vector4;
 	private let m_sitesQuests: Bool;
 	private let m_sitesActivities: Bool;
+	private let m_objectivePositions: array<Vector4>;
+	private let m_objectivesRead: Float;
+	private let m_objectivesCenter: Vector4;
+	private let m_holderIDs: array<EntityID>;
 	private let m_holderPositions: array<Vector4>;
+	private let m_holderKinds: array<LootVacuumSourceKind>;
+	private let m_holderItems: array<TweakDBID>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
 
@@ -215,17 +219,17 @@ public class LootVacuumLooter {
 
 	public func Inspect(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, source: ref<GameObject>, nearby: array<wref<GameObject>>, query: ref<LootVacuumQuery>) -> ref<LootVacuumInspection> {
 		this.Prepare(player, config, query);
+		let position = source.GetWorldPosition();
 		let result = new LootVacuumInspection();
 		result.kind = LootVacuumLooter.GetKind(source);
-		result.distance = Vector4.Distance(source.GetWorldPosition(), query.center);
+		result.distance = Vector4.Distance(position, query.center);
 		result.inRange = this.CheckPosition(source, query) >= 0.0;
 
-		let position = source.GetWorldPosition();
 		let limit = config.questItemDistance * config.questItemDistance;
 		let neighbors: array<wref<GameObject>>;
 		ArrayPush(neighbors, source);
 		for other in nearby {
-			if IsDefined(other) && Vector4.DistanceSquared(other.GetWorldPosition(), position) <= limit && !LootVacuumLooter.Contains(neighbors, other) {
+			if IsDefined(other) && Vector4.DistanceSquared(other.GetWorldPosition(), position) <= limit && this.CheckPosition(other, query) >= 0.0 && !LootVacuumLooter.Contains(neighbors, other) {
 				ArrayPush(neighbors, other);
 			}
 		}
@@ -236,11 +240,20 @@ public class LootVacuumLooter {
 		transactions.GetItemList(source, items);
 		let check = 0;
 		while check <= EnumInt(LootVacuumCheck.Sight) {
-			let active = this.IsCheckActive(IntEnum<LootVacuumCheck>(check), query);
+			let kind = IntEnum<LootVacuumCheck>(check);
+			let active = this.IsCheckActive(kind, query);
 			ArrayPush(result.checkActive, active);
-			ArrayPush(result.checkReasons, active ? this.RunCheck(IntEnum<LootVacuumCheck>(check), source, items, query) : n"");
-			ArrayPush(result.checkDistances, active ? this.CheckDistance(IntEnum<LootVacuumCheck>(check), source) : -1.0);
+			ArrayPush(result.checkReasons, active ? this.RunCheck(kind, source, items, query) : n"");
+			ArrayPush(result.checkDistances, active ? this.CheckDistance(kind, source) : -1.0);
 			check += 1;
+		}
+		let neighbor = LootVacuumLooter.NearestIndex(this.m_holderPositions, this.m_holderIDs, source.GetEntityID(), position);
+		if neighbor >= 0 {
+			result.neighborKind = this.m_holderKinds[neighbor];
+			result.neighborItem = UIItemsHelper.GetItemName(this.m_holderItems[neighbor], null);
+			if StrLen(result.neighborItem) == 0 {
+				result.neighborItem = GetLocalizedTextByKey(n"LootVacuum-Text-Unnamed");
+			}
 		}
 		for item in items {
 			if IsDefined(item) {
@@ -502,6 +515,8 @@ public class LootVacuumLooter {
 	private func ReadQuestHolders(transactions: ref<TransactionSystem>, candidates: array<wref<GameObject>>, query: ref<LootVacuumQuery>) -> Void {
 		ArrayClear(this.m_holderIDs);
 		ArrayClear(this.m_holderPositions);
+		ArrayClear(this.m_holderKinds);
+		ArrayClear(this.m_holderItems);
 		if this.m_config.questItemDistance <= 0.0 || query.trusted || ArraySize(candidates) < 2 {
 			return;
 		}
@@ -509,9 +524,12 @@ public class LootVacuumLooter {
 			if IsDefined(source) {
 				let items: array<wref<gameItemData>>;
 				transactions.GetItemList(source, items);
-				if LootVacuumLooter.HoldsQuestItem(items) {
+				let quest = LootVacuumLooter.FindQuestItem(items);
+				if TDBID.IsValid(quest) {
 					ArrayPush(this.m_holderIDs, source.GetEntityID());
 					ArrayPush(this.m_holderPositions, source.GetWorldPosition());
+					ArrayPush(this.m_holderKinds, LootVacuumLooter.GetKind(source));
+					ArrayPush(this.m_holderItems, quest);
 				}
 			}
 		}
@@ -632,40 +650,43 @@ public class LootVacuumLooter {
 		ArrayPush(result.itemNames, UIItemsHelper.GetItemName(ItemID.GetTDBID(item.GetID()), item));
 		let group = LootVacuumLooter.GetGroup(item);
 		let reason = this.ItemReason(item, group);
-		if !IsNameValid(reason) {
-			let player = this.m_player;
-			let config = this.m_config;
-			let id = item.GetID();
-			let protected = LootVacuumLooter.IsProtected(item);
-			let rank = LootVacuumLooter.ItemRank(item);
-			let expected = protected ? rank : Max(rank, LootVacuumUpgrader.UpgradeTarget(config, group));
-			let unique = !protected && LootVacuumOwned.IsUnique(config, group);
-			let action = LootVacuumRecycler.Decide(player, config, item, group, expected, true);
-			if unique && Equals(action, LootVacuumRecycleAction.Keep) {
-				this.m_owned.Ensure(player, config);
-				if this.IsExtra(LootVacuumUpgrader.FamilyKey(id), id, expected, LootVacuumOwned.Limit(player, item, group)) {
-					action = LootVacuumRecycler.Decide(player, config, item, group, expected, false);
-					if Equals(action, LootVacuumRecycleAction.Keep) {
-						reason = n"LootVacuum-Reason-Owned";
-					}
+		if IsNameValid(reason) {
+			LootVacuumLooter.PreviewLeave(result, reason);
+			return;
+		}
+		let player = this.m_player;
+		let config = this.m_config;
+		let id = item.GetID();
+		let protected = LootVacuumLooter.IsProtected(item);
+		let rank = LootVacuumLooter.ItemRank(item);
+		let expected = protected ? rank : Max(rank, LootVacuumUpgrader.UpgradeTarget(config, group));
+		let action = LootVacuumRecycler.Decide(player, config, item, group, expected, true);
+		if !protected && Equals(action, LootVacuumRecycleAction.Keep) && LootVacuumOwned.IsUnique(config, group) {
+			this.m_owned.Ensure(player, config);
+			if this.IsExtra(LootVacuumUpgrader.FamilyKey(id), id, expected, LootVacuumOwned.Limit(player, item, group)) {
+				action = LootVacuumRecycler.Decide(player, config, item, group, expected, false);
+				if Equals(action, LootVacuumRecycleAction.Keep) {
+					LootVacuumLooter.PreviewLeave(result, n"LootVacuum-Reason-Owned");
+					return;
 				}
-			}
-			if !IsNameValid(reason) && Equals(action, LootVacuumRecycleAction.Keep) && config.respectCarryCapacity && this.m_weight + RPGManager.GetItemStackWeight(source, item) > this.m_capacity {
-				reason = n"LootVacuum-Reason-CarryFull";
-			}
-			if !IsNameValid(reason) {
-				let text = GetLocalizedTextByKey(LootVacuumLooter.ActionKey(action));
-				if expected > rank {
-					text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Upgrade");
-				}
-				if Equals(group, LootVacuumItemGroup.Food) && !protected && this.m_converter.WouldConvert(id, item.HasTag(n"Drink")) {
-					text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Convert");
-				}
-				ArrayPush(result.itemResults, text);
-				ArrayPush(result.itemLeft, false);
-				return;
 			}
 		}
+		if Equals(action, LootVacuumRecycleAction.Keep) && config.respectCarryCapacity && this.m_weight + RPGManager.GetItemStackWeight(source, item) > this.m_capacity {
+			LootVacuumLooter.PreviewLeave(result, n"LootVacuum-Reason-CarryFull");
+			return;
+		}
+		let text = GetLocalizedTextByKey(LootVacuumLooter.ActionKey(action));
+		if expected > rank {
+			text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Upgrade");
+		}
+		if Equals(group, LootVacuumItemGroup.Food) && !protected && this.m_converter.WouldConvert(id, item.HasTag(n"Drink")) {
+			text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Convert");
+		}
+		ArrayPush(result.itemResults, text);
+		ArrayPush(result.itemLeft, false);
+	}
+
+	private static func PreviewLeave(result: ref<LootVacuumInspection>, reason: CName) -> Void {
 		ArrayPush(result.itemResults, GetLocalizedTextByKey(n"LootVacuum-Decision-Leave") + " (" + GetLocalizedTextByKey(reason) + ")");
 		ArrayPush(result.itemLeft, true);
 	}
@@ -986,30 +1007,39 @@ public class LootVacuumLooter {
 	}
 
 	private static func Nearest(positions: array<Vector4>, owners: array<EntityID>, ignored: EntityID, position: Vector4) -> Float {
-		let nearest = -1.0;
+		let index = LootVacuumLooter.NearestIndex(positions, owners, ignored, position);
+		return index < 0 ? -1.0 : Vector4.Distance(positions[index], position);
+	}
+
+	private static func NearestIndex(positions: array<Vector4>, owners: array<EntityID>, ignored: EntityID, position: Vector4) -> Int32 {
+		let nearest = -1;
+		let best = 0.0;
 		let i = 0;
 		while i < ArraySize(positions) {
 			if i >= ArraySize(owners) || NotEquals(owners[i], ignored) {
 				let squared = Vector4.DistanceSquared(positions[i], position);
-				if nearest < 0.0 || squared < nearest {
-					nearest = squared;
+				if nearest < 0 || squared < best {
+					nearest = i;
+					best = squared;
 				}
 			}
 			i += 1;
 		}
-		return nearest < 0.0 ? -1.0 : SqrtF(nearest);
+		return nearest;
 	}
 
 	private static func IsWithin(distance: Float, limit: Float) -> Bool = distance >= 0.0 && distance <= limit;
 
-	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool {
+	private static func FindQuestItem(items: array<wref<gameItemData>>) -> TweakDBID {
 		for item in items {
 			if IsDefined(item) && item.HasTag(n"Quest") {
-				return true;
+				return ItemID.GetTDBID(item.GetID());
 			}
 		}
-		return false;
+		return TDBID.None();
 	}
+
+	private static func HoldsQuestItem(items: array<wref<gameItemData>>) -> Bool = TDBID.IsValid(LootVacuumLooter.FindQuestItem(items));
 
 	private static func GetKind(source: ref<GameObject>) -> LootVacuumSourceKind {
 		if IsDefined(source as gameItemDropObject) {
