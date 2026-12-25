@@ -50,6 +50,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | General | Default |
 | --- | --- |
 | Enabled | on |
+| Delay After Menus | 2 seconds |
 
 | Hotkeys | Default |
 | --- | --- |
@@ -64,6 +65,7 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Require Line Of Sight | on |
 | &nbsp;&nbsp;&nbsp;&nbsp;Sight Check Starts At | 1.2 meters |
 | Nearest First | on |
+| Respect Carry Capacity | on |
 
 | Vacuum After Kill | Default |
 | --- | --- |
@@ -80,7 +82,6 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Sources Per Run | 5 |
 | Recheck Skipped Sources After | 10 seconds |
 | Turn Off Robot Vacuum In Menus | off |
-| Delay After Menus | 2 seconds |
 
 | Robot Vacuum Pause | Default |
 | --- | --- |
@@ -106,15 +107,18 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Shard Cases And Single Item Containers | on |
 | Dead Bodies | on |
 | Knocked Out Bodies | on |
+| Crowd Bodies | off |
+
+| Source Protection | Default |
+| --- | --- |
+| Quest Flagged Containers | off |
+| Sources At Quest Markers | off |
+| Sources With Quest Items | off |
+| Activity Site Distance | 1 meter |
+| Airdrops | off |
 | Illegal Containers | on |
-| Quest Containers | off |
 | Locked Containers | off |
 | Disabled Containers | off |
-| Sources With Quest Items | off |
-| Quest Marked Sources | off |
-| Airdrops | off |
-| Activity Site Distance | 1 meter |
-| Crowd Bodies | off |
 
 | Items: Gear | Default |
 | --- | --- |
@@ -146,16 +150,15 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | --- | --- |
 | Shards And Readables | off |
 | &nbsp;&nbsp;&nbsp;&nbsp;Read Shards Right Away | off |
-| &nbsp;&nbsp;&nbsp;&nbsp;Show Shard Text | on |
-| &nbsp;&nbsp;&nbsp;&nbsp;Skip Read Shards | on |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Show Shard Text | on |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Skip Read Shards | on |
 
 | Item Rules | Default |
 | --- | --- |
+| Quest Items | off |
 | Vacuum Iconic | Never |
 | Illegal Items | on |
-| Quest Items | off |
 | Skip Hidden Items | on |
-| Respect Carry Capacity | on |
 
 | Minimum Quality | Default |
 | --- | --- |
@@ -178,6 +181,22 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Drinks | Off |
 | Food | Off |
 
+| Keep | Default |
+| --- | --- |
+| Weapons | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Weapon Mods | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Clothing | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Cyberware | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Quickhacks | Never |
+| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
+| Food And Drinks | off |
+| Alcohol | off |
+| Junk | off |
+
 | Disassemble | Default |
 | --- | --- |
 | Weapons | Never |
@@ -194,22 +213,6 @@ Keys can be changed under **Settings > Mods > Loot Vacuum > Hotkeys**.
 | Clothing | Never |
 | Cyberware | Never |
 | Quickhacks | Never |
-| Food And Drinks | off |
-| Alcohol | off |
-| Junk | off |
-
-| Keep | Default |
-| --- | --- |
-| Weapons | Never |
-| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
-| Weapon Mods | Never |
-| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
-| Clothing | Never |
-| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
-| Cyberware | Never |
-| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
-| Quickhacks | Never |
-| &nbsp;&nbsp;&nbsp;&nbsp;Only One Of Each | off |
 | Food And Drinks | off |
 | Alcohol | off |
 | Junk | off |
