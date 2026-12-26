@@ -83,8 +83,8 @@ Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are
 | --- | --- |
 | Robot Vacuum After Loading | Off |
 | Interval | 0.3 seconds |
-| Sources Per Run | 5 |
-| Recheck After | 10 seconds |
+| Sources Per Run | 10 |
+| Recheck After | 2 seconds |
 | Turn Off Robot Vacuum In Menus | off |
 
 | Robot Vacuum Pause | Default |

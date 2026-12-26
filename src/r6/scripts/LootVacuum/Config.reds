@@ -365,7 +365,7 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.step", "1")
 	@runtimeProperty("ModSettings.min", "0")
 	@runtimeProperty("ModSettings.max", "50")
-	public let autoMaxSources: Int32 = 5;
+	public let autoMaxSources: Int32 = 10;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AutoMode")
@@ -375,7 +375,7 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.step", "1")
 	@runtimeProperty("ModSettings.min", "0")
 	@runtimeProperty("ModSettings.max", "60")
-	public let autoRecheckDelay: Int32 = 10;
+	public let autoRecheckDelay: Int32 = 2;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-AutoMode")
