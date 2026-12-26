@@ -8,26 +8,26 @@ Vacuum up the loot around V without opening every crate and searching every body
 
 - One hotkey vacuums up everything in range once.
 - The robot vacuum picks up loot in range while you move and pauses in the situations you choose.
-- Every body the game credits to V, also through quickhacks, grenades or damage over time, is looted right after the kill or non-lethal takedown, together with the weapon it dropped, even without the robot vacuum. Range, line of sight and pause situations don't apply, and a kill is never dropped while it waits.
-- Each source type, each item group, quest and illegal containers, locked and disabled containers, walls and view, height, carry capacity and more can be turned on or off on their own.
-- Only kills, the hotkey and containers entering or leaving the world start any work. The robot vacuum is the only part that repeats, and it stops in menus and loading screens.
+- Every body the game credits to V, also through quickhacks, grenades or damage over time, is looted right after the kill or non-lethal takedown, together with the weapon it dropped, even without the robot vacuum. Range, walls and view and pause situations don't apply, and a kill is never dropped while it waits.
+- Each source type, each item group, every protection for quests, side activities and special containers, walls and view, height, carry capacity and more can be set on their own.
+- Only kills, the hotkey and containers entering or leaving the world start any work. Apart from the optional info panel, the robot vacuum is the only part that repeats, and it stops in menus and loading screens.
 - Gear up to a chosen quality can be sold or disassembled right when it is vacuumed up, and junk can be sold the same way.
 - Gear can be kept as one copy of each item, the best one, counting the inventory and the stash. Weapons that can be dual wielded are kept twice once V has the perk.
 - Food and drinks can be turned into one stack of your choice, for example water, as long as they have exactly the same effect.
-- By default, quest containers stay closed, iconic items are left where they are, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
+- By default, quest containers, sources with quest markers and sources near objectives and side activities stay untouched, iconic items are left where they are, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
 
 ## HUD
 
 **Widget**
-- A small label shows the robot vacuum: **ON**, **PAUSED** when a situation holds it back, or **OFF**.
+- A small label shows whether the robot vacuum is **ON**, **PAUSED** because a situation holds it back, or **OFF**.
 - After vacuuming, the number of items vacuumed up appears next to it for a moment.
 - Visibility (always, only with robot vacuum, only when vacuuming, or following another HUD element), position, size, opacity and colors can be set.
 - When following an element, the widget only shows while that element is visible. This works with the minimap, health bar, stamina bar, quest tracker, weapon and ammo, action buttons and crouch indicator, and helps with HUD mods such as **LHUD** that hide some elements depending on the situation.
 - Fades in over 0.4 seconds.
 
 **Info panel**
-- Status with the robot vacuum, the situation that pauses it, bodies waiting to be looted, the tracked quest, how many map markers and objective positions are nearby and how many of them protect, range and height in use, the carry weight, and how many stash items Only One Of Each knows about.
-- Target, shown while the crosshair rests on a source. It lists the source type and distance, every check with its result, and for each item whether it would be kept, sold, disassembled, upgraded, converted or left behind and why.
+- Status shows the robot vacuum and what pauses it, waiting bodies, the tracked quest, nearby map markers and objectives, range and height, the carry weight and how much of the stash is known.
+- Target appears while the crosshair rests on a source and lists the source type and distance, every check with its result, and for each item whether it would be kept, sold, disassembled, upgraded, converted or left behind and why.
 - Totals since loading that only count up, for items vacuumed, sold, disassembled, converted, upgraded and left behind, skipped sources with their reasons and the farthest distances. Reset Counters sets them back to zero.
 - A history of recent runs. The newest is shown by default, Previous Run and Next Run browse through the stored ones, and the panel stays on the chosen run while new ones come in. Runs without any result are not stored.
 - Meant for testing and troubleshooting. It costs noticeably more performance, because it updates ten times per second and keeps checking the source under the crosshair, so it is best left off during normal play.
@@ -52,7 +52,7 @@ Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are
 
 ### Settings
 
-**Mod Settings > Loot Vacuum**:
+All settings are found in the game under **Mod Settings > Loot Vacuum**.
 
 | General | Default |
 | --- | --- |
@@ -297,7 +297,7 @@ Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are
 | Opacity | 90 percent |
 | Stored Runs | 20 |
 
-Pause situations only apply to the robot vacuum, vacuum after kill never pauses. Upgrades never change iconic or quest items and never downgrade anything. Items are upgraded and converted first, then Rule Order decides between keeping, disassembling and selling, based on the quality after the upgrade. Selling pays the price shown in the inventory without a vendor, and iconic and quest items are never sold or disassembled. Shards that were read before are always marked as seen. Menus, photo mode, braindances and cyberspace always pause looting.
+Pause situations only apply to the robot vacuum. Vacuum after kill never pauses. Upgrades never change iconic or quest items and never downgrade anything. Items are upgraded and converted first, then Rule Order decides between keeping, disassembling and selling, based on the quality after the upgrade. Selling pays the price shown in the inventory without a vendor, and iconic and quest items are never sold or disassembled. Shards that were read before are always marked as seen. Menus, photo mode, braindances and cyberspace always pause looting.
 
 ## Requirements
 
@@ -326,7 +326,7 @@ In German the mod is called Loot-Sauger, and the vacuum wordplay is carried over
 
 Every translation can be improved, and new languages are welcome. Copy [`localization/en-us.json`](localization/en-us.json), name the copy after a game language, translate the texts and keep the keys. Keep `{count}` as it is, it is replaced by a number. You can test it in game after building the archive as described in [Building](#building). Feel free to send me the file or open a pull request.
 
-Game languages: `ar-ar`, `cz-cz`, `de-de`, `en-us`, `es-es`, `es-mx`, `fr-fr`, `hu-hu`, `it-it`, `jp-jp`, `kr-kr`, `pl-pl`, `pt-br`, `ru-ru`, `th-th`, `tr-tr`, `ua-ua`, `zh-cn`, `zh-tw`.
+The game languages are `ar-ar`, `cz-cz`, `de-de`, `en-us`, `es-es`, `es-mx`, `fr-fr`, `hu-hu`, `it-it`, `jp-jp`, `kr-kr`, `pl-pl`, `pt-br`, `ru-ru`, `th-th`, `tr-tr`, `ua-ua`, `zh-cn`, `zh-tw`.
 
 ## Building
 
@@ -354,7 +354,7 @@ The repository holds everything needed to rebuild the mod. Only the archive is g
 
 ### Telling the script where WolvenKit is
 
-`tools/build_archive.py` accepts any of the following, either as its argument or in the environment variable `WOLVENKIT_CLI`:
+`tools/build_archive.py` accepts each of these, either as its argument or in the environment variable `WOLVENKIT_CLI`.
 
 - the WolvenKit console **folder**, from which the script picks `WolvenKit.CLI.exe` on Windows, `WolvenKit.CLI` elsewhere, and falls back to `WolvenKit.CLI.dll`,
 - `WolvenKit.CLI.exe` or `WolvenKit.CLI` directly,
@@ -366,30 +366,30 @@ On Linux, the native executable may lose its executable flag when unpacked. The 
 
 Run the script from anywhere. All paths are resolved relative to the repository.
 
-Linux and macOS:
+On Linux and macOS
 ```
 python3 tools/build_archive.py ~/Tools/WolvenKit.Console
 ```
 
-Windows (PowerShell or Command Prompt):
+On Windows, in PowerShell or the Command Prompt
 ```
 py tools\build_archive.py C:\Tools\WolvenKit.Console
 ```
 
-With the environment variable set once, the argument can be left out:
+With the environment variable set once, the argument can be left out.
 ```
 export WOLVENKIT_CLI=~/Tools/WolvenKit.Console      # Linux and macOS
 setx WOLVENKIT_CLI C:\Tools\WolvenKit.Console       # Windows, takes effect in new terminals
 python3 tools/build_archive.py
 ```
 
-The script then:
+The script then works in three steps.
 
-1. reads `localization/*.json`, checks that every text key used in `src/r6/scripts` exists in `en-us.json` (it stops otherwise) and warns about unused keys,
-2. converts the texts into game resources with WolvenKit and packs them into `src/archive/pc/mod/LootVacuum.archive`,
-3. writes `src/archive/pc/mod/LootVacuum.archive.xl` with one line per language file.
+1. It reads `localization/*.json`, checks that every text key used in `src/r6/scripts` exists in `en-us.json` and stops otherwise, and warns about unused keys.
+2. It converts the texts into game resources with WolvenKit and packs them into `src/archive/pc/mod/LootVacuum.archive`.
+3. It writes `src/archive/pc/mod/LootVacuum.archive.xl` with one line per language file.
 
-A successful run ends with `written .../LootVacuum.archive and .../LootVacuum.archive.xl`. WolvenKit prints a warning `Oodle couldn't be loaded` for each conversion. It can be ignored, archives built with it work in game. `python3 tools/build_archive.py --help` lists the options.
+A successful run ends with `written .../LootVacuum.archive and .../LootVacuum.archive.xl`. WolvenKit prints a warning `Oodle couldn't be loaded` for each conversion. It can be ignored, because archives built with it work in game. `python3 tools/build_archive.py --help` lists the options.
 
 ### Testing in game
 
@@ -399,18 +399,18 @@ Turn on the info panel while testing. It shows for every run how many sources we
 
 ### Making changes
 
-- **Texts:** edit `localization/en-us.json` and rebuild. Scripts reference texts only by key, through `GetLocalizedTextByKey(n"LootVacuum-...")` and the `@runtimeProperty` attributes in `Config.reds`. A new key needs an entry in `en-us.json`, or the build stops.
-- **Settings:** each setting is a field with `@runtimeProperty` attributes in `Config.reds`, with its name and description under `LootVacuum-Setting-<field>` and `LootVacuum-Setting-<field>-Description`.
-- **Item groups:** `LootVacuumLooter.GetGroup` in `Looter.reds` sorts items by tag and by the prefix of their item type, so item types added by game patches still land in a group. A new group needs a value in `LootVacuumItemGroup`, a case in `IsGroupEnabled` and a setting.
-- **Hotkeys:** a key binding property in `Config.reds` must have the same name as the `overridableUI` attribute of its button in `src/r6/input/LootVacuum.xml`.
+- To change texts, edit `localization/en-us.json` and rebuild. Scripts reference texts only by key, through `GetLocalizedTextByKey(n"LootVacuum-...")` and the `@runtimeProperty` attributes in `Config.reds`. A new key needs an entry in `en-us.json`, or the build stops.
+- Each setting is a field with `@runtimeProperty` attributes in `Config.reds`, with its name and description under `LootVacuum-Setting-<field>` and `LootVacuum-Setting-<field>-Description`.
+- For item groups, `LootVacuumLooter.GetGroup` in `Looter.reds` sorts items by tag and by the prefix of their item type, so item types added by game patches still land in a group. A new group needs a value in `LootVacuumItemGroup`, a case in `IsGroupEnabled` and a setting.
+- A key binding property in `Config.reds` must have the same name as the `overridableUI` attribute of its button in `src/r6/input/LootVacuum.xml`.
 
 ## Troubleshooting
 
-When reporting issues, please provide:
+When reporting an issue, please include the following.
 
 - Game version and mod version.
-- What you tried to loot and what happened, a screenshot with the info panel on helps a lot.
-- The following log files:
+- What you tried to loot and what happened. A screenshot with the info panel on helps a lot.
+- These log files
   ```
   <GameDir>\r6\logs\redscript_rCURRENT.log
   <GameDir>\red4ext\logs\input_loader.log
