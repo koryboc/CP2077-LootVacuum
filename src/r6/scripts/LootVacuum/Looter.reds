@@ -281,6 +281,8 @@ public class LootVacuumLooter {
 
 	public func GetSiteStats() -> ref<LootVacuumSiteStats> = this.m_stats;
 
+	public func GetStashCount() -> Int32 = this.m_owned.StashCount();
+
 	public func InvalidateOwned() -> Void {
 		this.m_owned.Invalidate();
 	}

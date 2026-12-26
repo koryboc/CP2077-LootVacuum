@@ -1858,5 +1858,9 @@ public class LootVacuumConfig {
 
 	public func CanConvert() -> Bool = EnumInt(this.convertDrinks) > 0 || EnumInt(this.convertFood) > 0;
 
+	public func KeepsOnlyOne() -> Bool {
+		return this.keepUniqueWeapons || this.keepUniqueWeaponMods || this.keepUniqueClothing || this.keepUniqueCyberware || this.keepUniquePrograms;
+	}
+
 	public func LootsAfterKills() -> Bool = this.lootAfterKill || this.lootAfterTakedown;
 }

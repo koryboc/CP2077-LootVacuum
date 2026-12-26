@@ -6,6 +6,7 @@ public class LootVacuumOwned {
 	private let m_movable: array<Bool>;
 	private let m_stashKeys: array<String>;
 	private let m_stashRanks: array<Int32>;
+	private let m_stashKnown: Bool;
 
 	public func Invalidate() -> Void {
 		this.m_built = false;
@@ -14,7 +15,8 @@ public class LootVacuumOwned {
 	public func ReadStash(stash: ref<GameObject>) -> Void {
 		ArrayClear(this.m_stashKeys);
 		ArrayClear(this.m_stashRanks);
-		if !IsDefined(stash) {
+		this.m_stashKnown = IsDefined(stash);
+		if !this.m_stashKnown {
 			return;
 		}
 		let items: array<wref<gameItemData>>;
@@ -26,6 +28,8 @@ public class LootVacuumOwned {
 			}
 		}
 	}
+
+	public func StashCount() -> Int32 = this.m_stashKnown ? ArraySize(this.m_stashKeys) : -1;
 
 	public func Ensure(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>) -> Void {
 		if this.m_built {

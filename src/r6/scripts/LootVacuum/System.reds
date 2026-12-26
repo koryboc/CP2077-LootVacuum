@@ -219,7 +219,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private func ResetState() -> Void {
 		this.m_generation += 1;
 		this.m_looter.InvalidateOwned();
-		this.m_looter.ReadStash(null);
+		this.m_looter.ReadStash(this.m_stash);
 		this.CancelAll();
 		this.m_auto = false;
 		this.m_ready = false;
@@ -994,6 +994,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 			state.totalsVersion = this.m_totalsVersion;
 			state.trackedQuest = this.TrackedQuest();
 			state.sites = this.m_looter.GetSiteStats();
+			state.stashCount = this.m_looter.GetStashCount();
 			state.inspection = this.Inspect(player);
 			state.range = config.range;
 			state.lootedFarthest = this.m_lootedFarthest;
