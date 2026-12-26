@@ -993,6 +993,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 			state.totals = this.m_totals;
 			state.totalsVersion = this.m_totalsVersion;
 			state.trackedQuest = this.TrackedQuest();
+			state.sites = this.m_looter.GetSiteStats();
 			state.inspection = this.Inspect(player);
 			state.range = config.range;
 			state.lootedFarthest = this.m_lootedFarthest;

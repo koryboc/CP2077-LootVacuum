@@ -15,6 +15,7 @@ public class LootVacuumHudState {
 	public let totals: ref<LootVacuumReport>;
 	public let totalsVersion: Int32;
 	public let trackedQuest: String;
+	public let sites: ref<LootVacuumSiteStats>;
 	public let inspection: ref<LootVacuumInspection>;
 	public let range: Float;
 	public let lootedFarthest: Float;
@@ -61,6 +62,8 @@ public class LootVacuumHud {
 	private let m_showKills: Bool;
 	private let m_showAutosaves: Bool;
 	private let m_showQuest: Bool;
+	private let m_showMarkers: Bool;
+	private let m_showObjectives: Bool;
 	private let m_textNone: String;
 	private let m_textOn: String;
 	private let m_textOff: String;
@@ -101,6 +104,8 @@ public class LootVacuumHud {
 		this.m_showKills = config.LootsAfterKills();
 		this.m_showAutosaves = config.fewerAutosaves;
 		this.m_showQuest = config.protectQuestMarked || config.questMarkerDistance > 0.0;
+		this.m_showMarkers = this.m_showQuest || config.activitySiteDistance > 0.0;
+		this.m_showObjectives = config.objectiveDistance > 0.0;
 		this.m_textNone = GetLocalizedTextByKey(n"LootVacuum-Text-None");
 		this.m_textOn = GetLocalizedTextByKey(n"LootVacuum-Text-On");
 		this.m_textOff = GetLocalizedTextByKey(n"LootVacuum-Text-Off");
@@ -202,6 +207,11 @@ public class LootVacuumHud {
 		row = this.Put(row, IsNameValid(state.pauseKey) ? GetLocalizedTextByKey(state.pauseKey) : this.m_textNone);
 		row = this.PutIf(row, this.m_showKills || state.pendingKills > 0, IntToString(state.pendingKills));
 		row = this.PutIf(row, this.m_showQuest, StrLen(state.trackedQuest) > 0 ? state.trackedQuest : this.m_textNone);
+		let sites = state.sites;
+		row = this.PutIf(row, this.m_showMarkers, LootVacuumHud.CountText(sites.markers, sites.markersNear));
+		let kinds = StrReplace(GetLocalizedTextByKey(n"LootVacuum-Text-MarkerKinds"), "{quest}", IntToString(sites.questMarkers));
+		row = this.PutIf(row, this.m_showMarkers, StrReplace(kinds, "{activity}", IntToString(sites.activityMarkers)));
+		row = this.PutIf(row, this.m_showObjectives, LootVacuumHud.CountText(sites.objectives, sites.objectivesNear));
 		row = this.Put(row, FloatToStringPrec(state.range, 1) + " / " + (state.height > 0.0 ? FloatToStringPrec(state.height, 1) : this.m_textNone));
 		this.PutIf(row, this.m_showCarry, FloatToStringPrec(state.weight, 0) + " / " + FloatToStringPrec(state.capacity, 0));
 	}
@@ -317,6 +327,10 @@ public class LootVacuumHud {
 
 	private func SetValueColor(row: Int32, color: HDRColor) -> Void {
 		this.m_values[row].SetTintColor(color);
+	}
+
+	private static func CountText(total: Int32, near: Int32) -> String {
+		return StrReplace(StrReplace(GetLocalizedTextByKey(n"LootVacuum-Text-NearCount"), "{total}", IntToString(total)), "{near}", IntToString(near));
 	}
 
 	private static func KindKey(kind: LootVacuumSourceKind) -> CName {
@@ -445,6 +459,9 @@ public class LootVacuumHud {
 			n"LootVacuum-Label-PausedBy",
 			n"LootVacuum-Label-PendingKills",
 			n"LootVacuum-Label-TrackedQuest",
+			n"LootVacuum-Label-Markers",
+			n"LootVacuum-Label-MarkersKept",
+			n"LootVacuum-Label-Objectives",
 			n"LootVacuum-Label-Settings",
 			n"LootVacuum-Label-Weight"
 		]);

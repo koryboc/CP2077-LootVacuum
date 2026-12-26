@@ -56,6 +56,15 @@ public class LootVacuumQuery {
 	public let recordSkipped: Bool;
 }
 
+public class LootVacuumSiteStats {
+	public let markers: Int32;
+	public let markersNear: Int32;
+	public let questMarkers: Int32;
+	public let activityMarkers: Int32;
+	public let objectives: Int32;
+	public let objectivesNear: Int32;
+}
+
 public class LootVacuumReport {
 	public let run: Int32;
 	public let detailed: Bool;
@@ -169,6 +178,7 @@ public class LootVacuumLooter {
 	private let m_holderItems: array<TweakDBID>;
 	private let m_owned: ref<LootVacuumOwned>;
 	private let m_converter: ref<LootVacuumConverter>;
+	private let m_stats: ref<LootVacuumSiteStats>;
 
 	public func Run(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, sources: array<wref<GameObject>>, query: ref<LootVacuumQuery>, report: ref<LootVacuumReport>) -> Void {
 		this.Prepare(player, config, query);
@@ -266,7 +276,10 @@ public class LootVacuumLooter {
 	public func Initialize() -> Void {
 		this.m_owned = new LootVacuumOwned();
 		this.m_converter = new LootVacuumConverter();
+		this.m_stats = new LootVacuumSiteStats();
 	}
+
+	public func GetSiteStats() -> ref<LootVacuumSiteStats> = this.m_stats;
 
 	public func InvalidateOwned() -> Void {
 		this.m_owned.Invalidate();
@@ -439,6 +452,11 @@ public class LootVacuumLooter {
 		ArrayClear(this.m_questIDs);
 		ArrayClear(this.m_questPositions);
 		ArrayClear(this.m_activityPositions);
+		let stats = this.m_stats;
+		stats.markers = 0;
+		stats.markersNear = 0;
+		stats.questMarkers = 0;
+		stats.activityMarkers = 0;
 		if !quests && !activities {
 			return;
 		}
@@ -448,8 +466,10 @@ public class LootVacuumLooter {
 		let system = GameInstance.GetMappinSystem(player.GetGame());
 		let entries: array<MappinEntry>;
 		system.GetMappinEntries(gamemappinsMappinTargetType.World, entries);
+		stats.markers = ArraySize(entries);
 		for entry in entries {
 			if Vector4.DistanceSquared(entry.worldPosition, query.center) <= limit {
+				stats.markersNear += 1;
 				let mappin = system.GetMappin(entry.id);
 				if IsDefined(mappin) && mappin.IsActive() {
 					if quests && mappin.IsQuestMappin() {
@@ -461,6 +481,8 @@ public class LootVacuumLooter {
 				}
 			}
 		}
+		stats.questMarkers = ArraySize(this.m_questPositions);
+		stats.activityMarkers = ArraySize(this.m_activityPositions);
 	}
 
 	private func ReadObjectives(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, query: ref<LootVacuumQuery>) -> Void {
@@ -470,6 +492,8 @@ public class LootVacuumLooter {
 		if config.objectiveDistance <= 0.0 {
 			ArrayClear(this.m_objectivePositions);
 			this.m_objectivesRead = 0.0;
+			this.m_stats.objectives = 0;
+			this.m_stats.objectivesNear = 0;
 			return;
 		}
 		let now = EngineTime.ToFloat(GameInstance.GetSimTime(player.GetGame()));
@@ -479,6 +503,7 @@ public class LootVacuumLooter {
 		this.m_objectivesRead = now;
 		this.m_objectivesCenter = query.center;
 		ArrayClear(this.m_objectivePositions);
+		let total = 0;
 		let limit = LootVacuumLooter.ReadRadius(query, config.objectiveDistance);
 		limit *= limit;
 		let journal = GameInstance.GetJournalManager(player.GetGame());
@@ -501,8 +526,11 @@ public class LootVacuumLooter {
 						if mappins.GetQuestMappinPositionsByObjective(Cast<Uint32>(journal.GetEntryHash(objective)), positions) {
 							for position in positions {
 								let point = Vector4.Vector3To4(position);
-								if (AbsF(position.X) > 1.0 || AbsF(position.Y) > 1.0) && Vector4.DistanceSquared(point, query.center) <= limit {
-									ArrayPush(this.m_objectivePositions, point);
+								if AbsF(position.X) > 1.0 || AbsF(position.Y) > 1.0 {
+									total += 1;
+									if Vector4.DistanceSquared(point, query.center) <= limit {
+										ArrayPush(this.m_objectivePositions, point);
+									}
 								}
 							}
 						}
@@ -510,6 +538,8 @@ public class LootVacuumLooter {
 				}
 			}
 		}
+		this.m_stats.objectives = total;
+		this.m_stats.objectivesNear = ArraySize(this.m_objectivePositions);
 	}
 
 	private func ReadQuestHolders(transactions: ref<TransactionSystem>, candidates: array<wref<GameObject>>, query: ref<LootVacuumQuery>) -> Void {

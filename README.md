@@ -26,11 +26,11 @@ Vacuum up the loot around V without opening every crate and searching every body
 - Fades in over 0.4 seconds.
 
 **Info panel**
-- Status with the robot vacuum, the situation that pauses it, bodies waiting to be looted, the tracked quest, range and height in use, and the carry weight.
+- Status with the robot vacuum, the situation that pauses it, bodies waiting to be looted, the tracked quest, how many map markers and objective positions are nearby and how many of them protect, range and height in use, and the carry weight.
 - Target, shown while the crosshair rests on a source. It lists the source type and distance, every check with its result, and for each item whether it would be kept, sold, disassembled, upgraded, converted or left behind and why.
 - Totals since loading that only count up, for items vacuumed, sold, disassembled, converted, upgraded and left behind, skipped sources with their reasons and the farthest distances. Reset Counters sets them back to zero.
 - A history of recent runs. The newest is shown by default, Previous Run and Next Run browse through the stored ones, and the panel stays on the chosen run while new ones come in. Runs without any result are not stored.
-- Meant mainly for testing and troubleshooting.
+- Meant for testing and troubleshooting. It costs noticeably more performance, because it updates ten times per second and keeps checking the source under the crosshair, so it is best left off during normal play.
 
 ## Usage
 
