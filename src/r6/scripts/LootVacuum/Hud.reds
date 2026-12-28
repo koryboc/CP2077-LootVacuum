@@ -13,7 +13,8 @@ public class LootVacuumHudState {
 	public let pinned: Bool;
 	public let newRuns: Int32;
 	public let totals: ref<LootVacuumReport>;
-	public let totalsVersion: Int32;
+	public let dataVersion: Int32;
+	public let toolResult: ref<LootVacuumToolResult>;
 	public let trackedQuest: String;
 	public let sites: ref<LootVacuumSiteStats>;
 	public let stashCount: Int32;
@@ -51,6 +52,7 @@ public class LootVacuumHud {
 	private let m_statusRow: Int32;
 	private let m_targetRow: Int32;
 	private let m_totalsRow: Int32;
+	private let m_toolRow: Int32;
 	private let m_runRow: Int32;
 	private let m_labelPanel: ref<inkVerticalPanel>;
 	private let m_valuePanel: ref<inkVerticalPanel>;
@@ -191,9 +193,10 @@ public class LootVacuumHud {
 			this.m_panelInspection = state.inspection;
 			this.UpdateTarget(state.inspection);
 		}
-		if state.totalsVersion != this.m_panelVersion {
-			this.m_panelVersion = state.totalsVersion;
+		if state.dataVersion != this.m_panelVersion {
+			this.m_panelVersion = state.dataVersion;
 			this.UpdateTotals(state);
+			this.UpdateToolResult(state.toolResult);
 		}
 		let runKey = IntToString(state.runIndex) + "/" + IntToString(state.runTotal) + "/" + (state.pinned ? IntToString(state.newRuns) : "");
 		if state.report != this.m_panelReport || NotEquals(runKey, this.m_panelRunKey) {
@@ -290,6 +293,26 @@ public class LootVacuumHud {
 		let row = this.PutStats(this.m_totalsRow + 1, totals, IntToString(totals.autosavesDropped));
 		row = this.Put(row, this.DistanceText(state.lootedFarthest));
 		this.PutIf(row, this.m_showKills || state.lootedFarthestKill > 0.0, this.DistanceText(state.lootedFarthestKill));
+	}
+
+	private func UpdateToolResult(result: ref<LootVacuumToolResult>) -> Void {
+		let count = IsDefined(result) ? ArraySize(result.names) : 0;
+		if count > 0 {
+			this.SetLabel(this.m_toolRow, GetLocalizedTextByKey(result.title));
+		}
+		this.SetRow(this.m_toolRow, count > 0, "");
+		let row = this.m_toolRow + 1;
+		let i = 0;
+		while row < this.m_runRow {
+			if i < count {
+				this.SetLabel(row, result.names[i]);
+				this.SetRow(row, true, result.details[i]);
+			} else {
+				this.SetRow(row, false, "");
+			}
+			row += 1;
+			i += 1;
+		}
 	}
 
 	private func UpdateRun(state: ref<LootVacuumHudState>) -> Void {
@@ -520,6 +543,14 @@ public class LootVacuumHud {
 			n"LootVacuum-Label-LootedNormal",
 			n"LootVacuum-Label-LootedKill"
 		]);
+
+		this.m_toolRow = this.AddHeader(n"", true);
+		let toolSlot = 0;
+		while toolSlot < 12 {
+			this.AddRow(n"");
+			toolSlot += 1;
+		}
+		this.HideRows(this.m_toolRow, ArraySize(this.m_labels));
 
 		this.m_runRow = this.AddHeader(n"", true);
 		this.AddRows([

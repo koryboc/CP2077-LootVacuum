@@ -626,7 +626,7 @@ public class LootVacuumLooter {
 		let accepted = 0;
 		for item in items {
 			let group = IsDefined(item) ? LootVacuumLooter.GetGroup(item) : LootVacuumItemGroup.Other;
-			if this.AcceptItem(item, group) {
+			if this.AcceptItem(item, group) && transactions.GetItemQuantity(source, item.GetID()) > 0 {
 				accepted += 1;
 				if this.TakeItem(transactions, source, item, group, report) {
 					taken += 1;
@@ -656,7 +656,7 @@ public class LootVacuumLooter {
 
 	private func ItemReason(item: wref<gameItemData>, group: LootVacuumItemGroup) -> CName {
 		let config = this.m_config;
-		if config.skipHiddenItems && !LootVacuumLooter.IsCounted(group) && (item.HasTag(n"HideInUI") || item.HasTag(n"TppHead") || item.HasTag(n"base_fists")) {
+		if config.skipHiddenItems && LootVacuumLooter.IsHidden(item, group) {
 			return n"LootVacuum-Reason-Hidden";
 		}
 		if !config.itemQuest && (item.HasTag(n"Quest") || Equals(group, LootVacuumItemGroup.Readables) && LootVacuumLooter.IsQuestShard(this.m_player, item.GetID())) {
@@ -682,6 +682,9 @@ public class LootVacuumLooter {
 		ArrayPush(result.itemNames, UIItemsHelper.GetItemName(ItemID.GetTDBID(item.GetID()), item));
 		let group = LootVacuumLooter.GetGroup(item);
 		let reason = this.ItemReason(item, group);
+		if !IsNameValid(reason) && GameInstance.GetTransactionSystem(source.GetGame()).GetItemQuantity(source, item.GetID()) <= 0 {
+			reason = n"LootVacuum-Reason-Empty";
+		}
 		if IsNameValid(reason) {
 			LootVacuumLooter.PreviewLeave(result, reason);
 			return;
@@ -899,7 +902,11 @@ public class LootVacuumLooter {
 	private func Transfer(transactions: ref<TransactionSystem>, source: ref<GameObject>, item: wref<gameItemData>) -> Bool {
 		let player = this.m_player;
 		let id = item.GetID();
-		if transactions.TransferItem(source, player, id, item.GetQuantity()) {
+		let quantity = transactions.GetItemQuantity(source, id);
+		if quantity <= 0 {
+			return false;
+		}
+		if transactions.TransferItem(source, player, id, quantity) {
 			return true;
 		}
 		let dropped = source as gameItemDropObject;
@@ -1001,6 +1008,13 @@ public class LootVacuumLooter {
 		let request = new UIScriptableSystemInventoryInspectItem();
 		request.itemID = id;
 		ui.QueueRequest(request);
+	}
+
+	private static func IsHidden(item: wref<gameItemData>, group: LootVacuumItemGroup) -> Bool {
+		if item.HasTag(n"Prop") || item.HasTag(n"NoLootMappin") {
+			return true;
+		}
+		return !LootVacuumLooter.IsCounted(group) && (item.HasTag(n"HideInUI") || item.HasTag(n"TppHead") || item.HasTag(n"base_fists"));
 	}
 
 	private static func IsCounted(group: LootVacuumItemGroup) -> Bool {

@@ -44,11 +44,12 @@ Vacuum up the loot around V without opening every crate and searching every body
 | --- | --- |
 | Vacuum Once | Home |
 | Toggle Robot Vacuum | Insert |
+| Clean Up Key | Num Del |
 | Previous Run | Page Up |
 | Next Run | Page Down |
 | Reset Counters | End |
 
-Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the keys for browsing runs and resetting counters under **Info Panel**.
+Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the Clean Up Key under **Inventory Tools** and the keys for browsing runs and resetting counters under **Info Panel**. The Clean Up Key only works while Clean Up Empty Stacks is on.
 
 ### Settings
 
@@ -260,6 +261,11 @@ All settings are found in the game under **Mod Settings > Loot Vacuum**.
 | Open Containers | on |
 | Loot Sound | on |
 | Fewer Autosaves | off |
+
+| Inventory Tools | Default |
+| --- | --- |
+| Clean Up Empty Stacks | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;Clean Up Key | Num Del |
 
 | Widget | Default |
 | --- | --- |

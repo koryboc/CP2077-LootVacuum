@@ -73,7 +73,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private let m_pinnedRun: Int32;
 	private let m_pinBase: Int32;
 	private let m_totals: ref<LootVacuumReport>;
-	private let m_totalsVersion: Int32;
+	private let m_dataVersion: Int32;
+	private let m_toolResult: ref<LootVacuumToolResult>;
 	private let m_lootedFarthest: Float;
 	private let m_lootedFarthestKill: Float;
 	private let m_inspection: ref<LootVacuumInspection>;
@@ -130,7 +131,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		if NotEquals(previous.panelEnabled, this.m_config.panelEnabled) {
 			this.ClearPanelData();
 		}
-		this.m_totalsVersion += 1;
+		this.m_dataVersion += 1;
 		this.TrimRuns();
 		if !this.m_config.enabled {
 			this.Cancel(LootVacuumTimerKind.Auto);
@@ -144,6 +145,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 	public func OnPlayerAttached(player: ref<PlayerPuppet>) -> Void {
 		player.RegisterInputListener(this, n"LootVacuum_Once");
 		player.RegisterInputListener(this, n"LootVacuum_AutoToggle");
+		player.RegisterInputListener(this, n"LootVacuum_CleanUp");
 		player.RegisterInputListener(this, n"LootVacuum_PreviousRun");
 		player.RegisterInputListener(this, n"LootVacuum_NextRun");
 		player.RegisterInputListener(this, n"LootVacuum_ResetCounters");
@@ -379,6 +381,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.VacuumOnce();
 		} else if Equals(name, n"LootVacuum_AutoToggle") {
 			this.SetAuto(!this.m_auto, true);
+		} else if Equals(name, n"LootVacuum_CleanUp") && this.m_config.cleanUpEnabled {
+			this.CleanUpEmptyStacks();
 		} else if this.m_config.panelEnabled {
 			if Equals(name, n"LootVacuum_PreviousRun") {
 				this.PageRun(-1);
@@ -441,6 +445,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 	}
 
 	private func ClearPanelData() -> Void {
+		this.m_toolResult = null;
 		ArrayClear(this.m_runs);
 		this.m_runCount = 0;
 		this.m_pinnedRun = 0;
@@ -452,7 +457,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 	private func ResetCounters() -> Void {
 		this.m_totals = new LootVacuumReport();
-		this.m_totalsVersion += 1;
+		this.m_dataVersion += 1;
 		this.m_lootedFarthest = 0.0;
 		this.m_lootedFarthestKill = 0.0;
 	}
@@ -682,6 +687,36 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 	}
 
+	private func CleanUpEmptyStacks() -> Void {
+		let player = GetPlayer(this.GetGameInstance());
+		if !IsDefined(player) {
+			return;
+		}
+		let result = LootVacuumInventoryTools.CleanUpEmptyStacks(player, this.m_config.panelEnabled);
+		this.m_toolResult = result;
+		this.m_dataVersion += 1;
+		if result.changed {
+			this.Error(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpChanged"));
+		} else {
+			this.ShowMessage(LootVacuumSystem.CleanUpText(result), result.left > 0 ? SimpleMessageType.Negative : SimpleMessageType.Neutral);
+		}
+		this.RefreshHud();
+	}
+
+	private static func CleanUpText(result: ref<LootVacuumToolResult>) -> String {
+		if result.found == 0 {
+			return GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpNone");
+		}
+		let text = StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUp"), "{count}", IntToString(result.found - result.left));
+		if result.left > 0 {
+			text += " " + StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpLeft"), "{count}", IntToString(result.left));
+		}
+		if ArraySize(result.names) > 0 {
+			text += " " + GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpPanel");
+		}
+		return text;
+	}
+
 	private func FindSources(player: ref<PlayerPuppet>, distance: Float) -> array<wref<GameObject>> {
 		let sources = LootVacuumLooter.FindSources(player, distance);
 		let center = player.GetWorldPosition();
@@ -768,7 +803,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 			} else {
 				this.m_lootedFarthest = MaxF(this.m_lootedFarthest, report.lootedFarthest);
 			}
-			this.m_totalsVersion += 1;
+			this.m_dataVersion += 1;
 		}
 		for id in report.seenIDs {
 			ArrayPush(this.m_seenIDs, id);
@@ -991,7 +1026,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 			state.pinned = this.m_pinnedRun > 0;
 			state.newRuns = this.m_runCount - this.m_pinBase;
 			state.totals = this.m_totals;
-			state.totalsVersion = this.m_totalsVersion;
+			state.dataVersion = this.m_dataVersion;
+			state.toolResult = this.m_toolResult;
 			state.trackedQuest = this.TrackedQuest();
 			state.sites = this.m_looter.GetSiteStats();
 			state.stashCount = this.m_looter.GetStashCount();

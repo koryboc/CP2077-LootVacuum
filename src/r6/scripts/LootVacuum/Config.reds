@@ -1569,15 +1569,29 @@ public class LootVacuumConfig {
 	public let fewerAutosaves: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
-	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
 	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-cleanUpEnabled")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-cleanUpEnabled-Description")
+	public let cleanUpEnabled: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumCleanUp")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumCleanUp-Description")
+	public let lootVacuumCleanUp: EInputKey = EInputKey.IK_NumPeriod;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetEnabled")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetEnabled-Description")
 	public let widgetEnabled: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetVisibility")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetVisibility-Description")
 	@runtimeProperty("ModSettings.displayValues.Always", "LootVacuum-Value-Visibility-Always")
@@ -1589,7 +1603,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetFollow")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetFollow-Description")
 	@runtimeProperty("ModSettings.displayValues.Minimap", "LootVacuum-Value-HudElement-Minimap")
@@ -1603,7 +1617,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetPosition")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetPosition-Description")
 	@runtimeProperty("ModSettings.displayValues.TopLeft", "LootVacuum-Value-Position-TopLeft")
@@ -1616,7 +1630,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetMarginX")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetMarginX-Description")
 	@runtimeProperty("ModSettings.step", "4")
@@ -1626,7 +1640,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetMarginY")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetMarginY-Description")
 	@runtimeProperty("ModSettings.step", "4")
@@ -1636,7 +1650,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetSize")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetSize-Description")
 	@runtimeProperty("ModSettings.step", "5")
@@ -1646,7 +1660,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetOpacity")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-widgetOpacity-Description")
 	@runtimeProperty("ModSettings.step", "1")
@@ -1656,7 +1670,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-colorActive")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-colorActive-Description")
 	@runtimeProperty("ModSettings.displayValues.Cyan", "LootVacuum-Value-Color-Cyan")
@@ -1671,7 +1685,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-colorPaused")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-colorPaused-Description")
 	@runtimeProperty("ModSettings.displayValues.Cyan", "LootVacuum-Value-Color-Cyan")
@@ -1686,7 +1700,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-colorOff")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-colorOff-Description")
 	@runtimeProperty("ModSettings.displayValues.Cyan", "LootVacuum-Value-Color-Cyan")
@@ -1701,7 +1715,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
-	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-colorLooted")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-colorLooted-Description")
 	@runtimeProperty("ModSettings.displayValues.Cyan", "LootVacuum-Value-Color-Cyan")
@@ -1716,70 +1730,70 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Notifications")
-	@runtimeProperty("ModSettings.category.order", "22")
+	@runtimeProperty("ModSettings.category.order", "23")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-messageOnce")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-messageOnce-Description")
 	public let messageOnce: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Notifications")
-	@runtimeProperty("ModSettings.category.order", "22")
+	@runtimeProperty("ModSettings.category.order", "23")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-messageAuto")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-messageAuto-Description")
 	public let messageAuto: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Notifications")
-	@runtimeProperty("ModSettings.category.order", "22")
+	@runtimeProperty("ModSettings.category.order", "23")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-messageMode")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-messageMode-Description")
 	public let messageMode: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Notifications")
-	@runtimeProperty("ModSettings.category.order", "22")
+	@runtimeProperty("ModSettings.category.order", "23")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-messageCarry")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-messageCarry-Description")
 	public let messageCarry: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Notifications")
-	@runtimeProperty("ModSettings.category.order", "22")
+	@runtimeProperty("ModSettings.category.order", "23")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-errorsAllowed")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-errorsAllowed-Description")
 	public let errorsAllowed: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelEnabled")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelEnabled-Description")
 	public let panelEnabled: Bool = false;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumPreviousRun")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumPreviousRun-Description")
 	public let lootVacuumPreviousRun: EInputKey = EInputKey.IK_PageUp;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumNextRun")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumNextRun-Description")
 	public let lootVacuumNextRun: EInputKey = EInputKey.IK_PageDown;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumResetCounters")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumResetCounters-Description")
 	public let lootVacuumResetCounters: EInputKey = EInputKey.IK_End;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelPosition")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelPosition-Description")
 	@runtimeProperty("ModSettings.displayValues.TopLeft", "LootVacuum-Value-Position-TopLeft")
@@ -1792,7 +1806,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelMarginX")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelMarginX-Description")
 	@runtimeProperty("ModSettings.step", "4")
@@ -1802,7 +1816,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelMarginY")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelMarginY-Description")
 	@runtimeProperty("ModSettings.step", "4")
@@ -1812,7 +1826,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelSize")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelSize-Description")
 	@runtimeProperty("ModSettings.step", "5")
@@ -1822,7 +1836,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelOpacity")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelOpacity-Description")
 	@runtimeProperty("ModSettings.step", "1")
@@ -1832,7 +1846,7 @@ public class LootVacuumConfig {
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
-	@runtimeProperty("ModSettings.category.order", "23")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelRuns")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelRuns-Description")
 	@runtimeProperty("ModSettings.step", "1")
