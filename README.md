@@ -330,16 +330,33 @@ Pause situations only apply to the robot vacuum. Vacuum after kill never pauses.
 
 ## Translations
 
-In German the mod is called Loot-Sauger, and the vacuum wordplay is carried over into every language. The texts follow the game language. Each language has its own file in [`localization/`](localization/). Missing texts fall back to English, and languages without a file show English.
+In German the mod is called Loot-Sauger, and the vacuum wordplay is carried over into every language. The texts follow the game language. Each language has its own file in [`localization/`](localization/), and every game language has one. Apart from English and German, the translations were made with Claude AI and have not been checked by native speakers yet. Missing texts fall back to English.
 
 | Language | File | Translated by |
 | --- | --- | --- |
 | English | `en-us` | Author |
+| Arabic | `ar-ar` | Claude AI, not checked by native speakers yet |
+| Chinese (Simplified) | `zh-cn` | Claude AI, not checked by native speakers yet |
+| Chinese (Traditional) | `zh-tw` | Claude AI, not checked by native speakers yet |
+| Czech | `cz-cz` | Claude AI, not checked by native speakers yet |
+| French | `fr-fr` | Claude AI, not checked by native speakers yet |
 | German | `de-de` | Author |
+| Hungarian | `hu-hu` | Claude AI, not checked by native speakers yet |
+| Italian | `it-it` | Claude AI, not checked by native speakers yet |
+| Japanese | `jp-jp` | Claude AI, not checked by native speakers yet |
+| Korean | `kr-kr` | Claude AI, not checked by native speakers yet |
+| Polish | `pl-pl` | Claude AI, not checked by native speakers yet |
+| Portuguese (Brazil) | `pt-br` | Claude AI, not checked by native speakers yet |
+| Russian | `ru-ru` | Claude AI, not checked by native speakers yet |
+| Spanish (Latin America) | `es-mx` | Claude AI, not checked by native speakers yet |
+| Spanish (Spain) | `es-es` | Claude AI, not checked by native speakers yet |
+| Thai | `th-th` | Claude AI, not checked by native speakers yet |
+| Turkish | `tr-tr` | Claude AI, not checked by native speakers yet |
+| Ukrainian | `ua-ua` | Claude AI, not checked by native speakers yet |
 
 **Contributing**
 
-Every translation can be improved, and new languages are welcome. Copy [`localization/en-us.json`](localization/en-us.json), name the copy after a game language, translate the texts and keep the keys. Keep `{count}` as it is, it is replaced by a number. You can test it in game after building the archive as described in [Building](#building). Feel free to send me the file or open a pull request.
+Every translation can be improved. Open the file of your language in [`localization/`](localization/), fix the texts and keep the keys. Keep `{count}` as it is, it is replaced by a number. You can test it in game after building the archive as described in [Building](#building). Feel free to send me the file or open a pull request.
 
 The game languages are `ar-ar`, `cz-cz`, `de-de`, `en-us`, `es-es`, `es-mx`, `fr-fr`, `hu-hu`, `it-it`, `jp-jp`, `kr-kr`, `pl-pl`, `pt-br`, `ru-ru`, `th-th`, `tr-tr`, `ua-ua`, `zh-cn`, `zh-tw`.
 

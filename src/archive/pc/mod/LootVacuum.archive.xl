@@ -1,4 +1,21 @@
 localization:
   onscreens:
     en-us: lootvacuum\localization\en-us.json
+    ar-ar: lootvacuum\localization\ar-ar.json
+    cz-cz: lootvacuum\localization\cz-cz.json
     de-de: lootvacuum\localization\de-de.json
+    es-es: lootvacuum\localization\es-es.json
+    es-mx: lootvacuum\localization\es-mx.json
+    fr-fr: lootvacuum\localization\fr-fr.json
+    hu-hu: lootvacuum\localization\hu-hu.json
+    it-it: lootvacuum\localization\it-it.json
+    jp-jp: lootvacuum\localization\jp-jp.json
+    kr-kr: lootvacuum\localization\kr-kr.json
+    pl-pl: lootvacuum\localization\pl-pl.json
+    pt-br: lootvacuum\localization\pt-br.json
+    ru-ru: lootvacuum\localization\ru-ru.json
+    th-th: lootvacuum\localization\th-th.json
+    tr-tr: lootvacuum\localization\tr-tr.json
+    ua-ua: lootvacuum\localization\ua-ua.json
+    zh-cn: lootvacuum\localization\zh-cn.json
+    zh-tw: lootvacuum\localization\zh-tw.json

@@ -12,7 +12,7 @@
   "LootVacuum-Setting-lootVacuumCleanUp": "    Clean Up Key",
   "LootVacuum-Setting-lootVacuumCleanUp-Description": "Removes items with a quantity of 0 from V's inventory. Press it once in an affected save, then save the game. Only has an effect while Clean Up Empty Stacks is on.",
   "LootVacuum-Setting-questFlagsEnabled": "Remove Quest Flags",
-  "LootVacuum-Setting-questFlagsEnabled-Description": "Turns on the key below that removes the quest flag from items already in V's inventory, so you can sell them, disassemble them or put them in the stash. Only do this for items whose quest is finished. If a quest still needs the item and it is gone, the quest may not continue. Without the flag, Loot Vacuum also treats them like any other item, so selling, disassembling and Only One Of Each can affect them. Iconic items stay protected. Off by default, and the key does nothing.",
+  "LootVacuum-Setting-questFlagsEnabled-Description": "Turns on the key below that removes the quest flag from items already in V's inventory, so you can sell them, disassemble them or put them in the stash. Only do this for items whose quest is finished. If a quest still needs the item and it is gone, the quest may not continue. Off by default, and the key does nothing.",
   "LootVacuum-Setting-questFlagScope": "    Applies To",
   "LootVacuum-Setting-questFlagScope-Description": "Which items lose their quest flag when the key is pressed. Other Items means everything except weapons and clothing. Parts of V's body and other items the game hides are never touched. Only has an effect while Remove Quest Flags is on.",
   "LootVacuum-Setting-questFlagsKeepImportant": "    Keep Important Items Flagged",
