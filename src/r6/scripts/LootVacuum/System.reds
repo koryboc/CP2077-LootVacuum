@@ -75,6 +75,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private let m_totals: ref<LootVacuumReport>;
 	private let m_dataVersion: Int32;
 	private let m_toolResult: ref<LootVacuumToolResult>;
+	private let m_panelOpen: Bool;
 	private let m_lootedFarthest: Float;
 	private let m_lootedFarthestKill: Float;
 	private let m_inspection: ref<LootVacuumInspection>;
@@ -122,13 +123,17 @@ public class LootVacuumSystem extends ScriptableSystem {
 
 	public cb func OnModSettingsChange() -> Void {
 		let previous = this.m_config;
+		let wasActive = this.IsPanelActive();
 		this.m_config = new LootVacuumConfig();
+		if !this.m_config.panelKeyEnabled {
+			this.m_panelOpen = false;
+		}
 		this.m_hud.Detach();
 		this.m_looter.InvalidateOwned();
 		if previous.range != this.m_config.range || NotEquals(previous.limitHeight, this.m_config.limitHeight) || previous.height != this.m_config.height {
 			this.m_lootedFarthest = 0.0;
 		}
-		if NotEquals(previous.panelEnabled, this.m_config.panelEnabled) {
+		if NotEquals(wasActive, this.IsPanelActive()) {
 			this.ClearPanelData();
 		}
 		this.m_dataVersion += 1;
@@ -147,6 +152,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		player.RegisterInputListener(this, n"LootVacuum_AutoToggle");
 		player.RegisterInputListener(this, n"LootVacuum_CleanUp");
 		player.RegisterInputListener(this, n"LootVacuum_QuestFlags");
+		player.RegisterInputListener(this, n"LootVacuum_PanelToggle");
 		player.RegisterInputListener(this, n"LootVacuum_PreviousRun");
 		player.RegisterInputListener(this, n"LootVacuum_NextRun");
 		player.RegisterInputListener(this, n"LootVacuum_ResetCounters");
@@ -226,6 +232,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		this.CancelAll();
 		this.m_auto = false;
 		this.m_ready = false;
+		this.m_panelOpen = false;
 		this.CancelKills();
 		this.m_pauseKey = n"";
 		this.m_looted = false;
@@ -386,7 +393,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.CleanUpEmptyStacks();
 		} else if Equals(name, n"LootVacuum_QuestFlags") && this.m_config.questFlagsEnabled {
 			this.RemoveQuestFlags();
-		} else if this.m_config.panelEnabled {
+		} else if Equals(name, n"LootVacuum_PanelToggle") && this.m_config.panelKeyEnabled {
+			this.TogglePanel();
+		} else if this.IsPanelActive() {
 			if Equals(name, n"LootVacuum_PreviousRun") {
 				this.PageRun(-1);
 			} else if Equals(name, n"LootVacuum_NextRun") {
@@ -397,6 +406,17 @@ public class LootVacuumSystem extends ScriptableSystem {
 			}
 		}
 		return false;
+	}
+
+	private func IsPanelActive() -> Bool = this.m_config.panelEnabled || (this.m_config.panelKeyEnabled && this.m_panelOpen);
+
+	private func TogglePanel() -> Void {
+		let wasActive = this.IsPanelActive();
+		this.m_panelOpen = !this.m_panelOpen;
+		if NotEquals(wasActive, this.IsPanelActive()) {
+			this.ClearPanelData();
+			this.RefreshHud();
+		}
 	}
 
 	private func PageRun(step: Int32) -> Void {
@@ -695,7 +715,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		if !IsDefined(player) {
 			return;
 		}
-		let result = LootVacuumInventoryTools.CleanUpEmptyStacks(player, this.m_config.panelEnabled);
+		let result = LootVacuumInventoryTools.CleanUpEmptyStacks(player, this.IsPanelActive());
 		if result.changed {
 			this.ShowToolResult(result, "");
 			this.Error(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpChanged"));
@@ -709,7 +729,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		if !IsDefined(player) {
 			return;
 		}
-		let result = LootVacuumInventoryTools.RemoveQuestFlags(player, this.m_config.questFlagScope, this.m_config.questFlagsKeepImportant, this.m_config.panelEnabled);
+		let result = LootVacuumInventoryTools.RemoveQuestFlags(player, this.m_config.questFlagScope, this.m_config.questFlagsKeepImportant, this.IsPanelActive());
 		this.m_looter.InvalidateOwned();
 		this.ShowToolResult(result, LootVacuumSystem.ToolText(result, n"LootVacuum-Message-QuestFlags", n"LootVacuum-Message-QuestFlagsLeft", n"LootVacuum-Message-QuestFlagsNone"));
 	}
@@ -785,7 +805,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 	private func NewReport(triggerKey: CName) -> ref<LootVacuumReport> {
 		let report = new LootVacuumReport();
 		report.triggerKey = triggerKey;
-		report.detailed = this.m_config.panelEnabled;
+		report.detailed = this.IsPanelActive();
 		return report;
 	}
 
@@ -986,7 +1006,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		let player = GetPlayer(this.GetGameInstance());
 		this.UpdateHud(player);
 		let follow = this.IsFollowingHud();
-		let panel = this.m_config.panelEnabled;
+		let panel = this.IsPanelActive();
 		if this.m_ready && !this.m_inMenu && (follow || panel) && !this.m_hudPolling {
 			this.Schedule(LootVacuumTimerKind.Hud, panel ? 0.1 : 0.25);
 			this.m_hudPolling = true;
@@ -1027,13 +1047,13 @@ public class LootVacuumSystem extends ScriptableSystem {
 				showWidget = true;
 		}
 		showWidget = showWidget && config.widgetEnabled && IsDefined(player);
-		let showPanel = config.panelEnabled && IsDefined(player);
+		let showPanel = this.IsPanelActive() && IsDefined(player);
 
 		if !showWidget && !showPanel {
 			this.m_hud.SetVisible(false, false);
 			return;
 		}
-		if !this.m_hud.Attach(config) {
+		if !this.m_hud.Attach(config, showPanel) {
 			return;
 		}
 

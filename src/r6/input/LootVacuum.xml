@@ -5,6 +5,7 @@
 		<action name="LootVacuum_AutoToggle" map="LootVacuum_AutoToggle_Button" />
 		<action name="LootVacuum_CleanUp" map="LootVacuum_CleanUp_Button" />
 		<action name="LootVacuum_QuestFlags" map="LootVacuum_QuestFlags_Button" />
+		<action name="LootVacuum_PanelToggle" map="LootVacuum_PanelToggle_Button" />
 		<action name="LootVacuum_PreviousRun" map="LootVacuum_PreviousRun_Button" />
 		<action name="LootVacuum_NextRun" map="LootVacuum_NextRun_Button" />
 		<action name="LootVacuum_ResetCounters" map="LootVacuum_ResetCounters_Button" />
@@ -26,13 +27,16 @@
 	<mapping name="LootVacuum_QuestFlags_Button" type="Button">
 		<button id="IK_NumPad0" overridableUI="lootVacuumQuestFlags" />
 	</mapping>
+	<mapping name="LootVacuum_PanelToggle_Button" type="Button">
+		<button id="IK_NumSlash" overridableUI="lootVacuumPanelToggle" />
+	</mapping>
 	<mapping name="LootVacuum_PreviousRun_Button" type="Button">
-		<button id="IK_PageUp" overridableUI="lootVacuumPreviousRun" />
+		<button id="IK_NumMinus" overridableUI="lootVacuumPreviousRun" />
 	</mapping>
 	<mapping name="LootVacuum_NextRun_Button" type="Button">
-		<button id="IK_PageDown" overridableUI="lootVacuumNextRun" />
+		<button id="IK_NumPlus" overridableUI="lootVacuumNextRun" />
 	</mapping>
 	<mapping name="LootVacuum_ResetCounters_Button" type="Button">
-		<button id="IK_End" overridableUI="lootVacuumResetCounters" />
+		<button id="IK_NumStar" overridableUI="lootVacuumResetCounters" />
 	</mapping>
 </bindings>

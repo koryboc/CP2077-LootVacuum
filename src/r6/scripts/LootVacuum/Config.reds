@@ -1814,23 +1814,37 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
 	@runtimeProperty("ModSettings.category.order", "24")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-panelKeyEnabled")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-panelKeyEnabled-Description")
+	public let panelKeyEnabled: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
+	@runtimeProperty("ModSettings.category.order", "24")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumPanelToggle")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumPanelToggle-Description")
+	public let lootVacuumPanelToggle: EInputKey = EInputKey.IK_NumSlash;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
+	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumPreviousRun")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumPreviousRun-Description")
-	public let lootVacuumPreviousRun: EInputKey = EInputKey.IK_PageUp;
+	public let lootVacuumPreviousRun: EInputKey = EInputKey.IK_NumMinus;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
 	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumNextRun")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumNextRun-Description")
-	public let lootVacuumNextRun: EInputKey = EInputKey.IK_PageDown;
+	public let lootVacuumNextRun: EInputKey = EInputKey.IK_NumPlus;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")
 	@runtimeProperty("ModSettings.category.order", "24")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumResetCounters")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumResetCounters-Description")
-	public let lootVacuumResetCounters: EInputKey = EInputKey.IK_End;
+	public let lootVacuumResetCounters: EInputKey = EInputKey.IK_NumStar;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InfoPanel")

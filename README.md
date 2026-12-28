@@ -30,6 +30,7 @@ Vacuum up the loot around V without opening every crate and searching every body
 - Target appears while the crosshair rests on a source and lists the source type and distance, every check with its result, and for each item whether it would be kept, sold, disassembled, upgraded, converted or left behind and why.
 - Totals since loading that only count up, for items vacuumed, sold, disassembled, converted, upgraded and left behind, skipped sources with their reasons and the farthest distances. Reset Counters sets them back to zero.
 - A history of recent runs. The newest is shown by default, Previous Run and Next Run browse through the stored ones, and the panel stays on the chosen run while new ones come in. Runs without any result are not stored.
+- It can stay on all the time or be opened with its own key only when needed.
 - Meant for testing and troubleshooting. It costs noticeably more performance, because it updates ten times per second and keeps checking the source under the crosshair, so it is best left off during normal play.
 
 ## Usage
@@ -46,11 +47,12 @@ Vacuum up the loot around V without opening every crate and searching every body
 | Toggle Robot Vacuum | Insert |
 | Clean Up Key | Num Del |
 | Remove Key | Num 0 |
-| Previous Run | Page Up |
-| Next Run | Page Down |
-| Reset Counters | End |
+| Info Panel Key | Num / |
+| Previous Run | Num - |
+| Next Run | Num + |
+| Reset Counters | Num * |
 
-Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the Clean Up Key and the Remove Key under **Inventory Tools** and the keys for browsing runs and resetting counters under **Info Panel**. The Clean Up Key only works while Clean Up Empty Stacks is on, the Remove Key only while Remove Quest Flags is on.
+Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the Clean Up Key and the Remove Key under **Inventory Tools** and the keys for opening the info panel, browsing runs and resetting counters under **Info Panel**. The Clean Up Key only works while Clean Up Empty Stacks is on, the Remove Key only while Remove Quest Flags is on and the Info Panel Key only while Open With Key is on.
 
 ### Settings
 
@@ -297,10 +299,12 @@ All settings are found in the game under **Mod Settings > Loot Vacuum**.
 
 | Info Panel | Default |
 | --- | --- |
-| Show Info Panel | off |
-| Previous Run | Page Up |
-| Next Run | Page Down |
-| Reset Counters | End |
+| Always Show Info Panel | off |
+| Open With Key | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;Info Panel Key | Num / |
+| Previous Run | Num - |
+| Next Run | Num + |
+| Reset Counters | Num * |
 | Position | Center Left |
 | Horizontal Distance | 76 pixels |
 | Vertical Distance | 0 pixels |

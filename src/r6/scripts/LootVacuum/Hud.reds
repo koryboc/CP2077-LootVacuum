@@ -74,7 +74,7 @@ public class LootVacuumHud {
 	private let m_textAuto: String;
 	private let m_textPaused: String;
 
-	public func Attach(config: ref<LootVacuumConfig>) -> Bool {
+	public func Attach(config: ref<LootVacuumConfig>, panel: Bool) -> Bool {
 		let layer = GameInstance.GetInkSystem().GetLayer(n"inkHUDLayer");
 		if !IsDefined(layer) {
 			return false;
@@ -85,7 +85,7 @@ public class LootVacuumHud {
 		}
 
 		let resolution = ScreenHelper.GetResolution(GetGameInstance());
-		if IsDefined(this.m_window) && IsDefined(this.m_widget) && Equals(resolution, this.m_resolution) {
+		if IsDefined(this.m_window) && IsDefined(this.m_widget) && Equals(resolution, this.m_resolution) && (!panel || IsDefined(this.m_panel)) {
 			return true;
 		}
 		this.Detach();
@@ -118,7 +118,7 @@ public class LootVacuumHud {
 		this.m_textPaused = GetLocalizedTextByKey(n"LootVacuum-Text-Paused");
 		this.BuildWidget();
 		this.m_widget.Reparent(window);
-		if config.panelEnabled {
+		if panel {
 			this.BuildPanel();
 			this.m_panel.Reparent(window);
 		}
