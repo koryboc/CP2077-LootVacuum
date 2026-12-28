@@ -170,6 +170,14 @@ enum LootVacuumKeepSellOrder {
 	SellKeep = 1
 }
 
+enum LootVacuumQuestFlagScope {
+	Weapons = 0,
+	Clothing = 1,
+	WeaponsAndClothing = 2,
+	OtherItems = 3,
+	Everything = 4
+}
+
 enum LootVacuumIconicRule {
 	Never = 0,
 	FollowRules = 1,
@@ -1581,6 +1589,39 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumCleanUp")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumCleanUp-Description")
 	public let lootVacuumCleanUp: EInputKey = EInputKey.IK_NumPeriod;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-questFlagsEnabled")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-questFlagsEnabled-Description")
+	public let questFlagsEnabled: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-questFlagScope")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-questFlagScope-Description")
+	@runtimeProperty("ModSettings.displayValues.Weapons", "LootVacuum-Value-QuestFlagScope-Weapons")
+	@runtimeProperty("ModSettings.displayValues.Clothing", "LootVacuum-Value-QuestFlagScope-Clothing")
+	@runtimeProperty("ModSettings.displayValues.WeaponsAndClothing", "LootVacuum-Value-QuestFlagScope-WeaponsAndClothing")
+	@runtimeProperty("ModSettings.displayValues.OtherItems", "LootVacuum-Value-QuestFlagScope-OtherItems")
+	@runtimeProperty("ModSettings.displayValues.Everything", "LootVacuum-Value-QuestFlagScope-Everything")
+	public let questFlagScope: LootVacuumQuestFlagScope = LootVacuumQuestFlagScope.WeaponsAndClothing;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-questFlagsKeepImportant")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-questFlagsKeepImportant-Description")
+	public let questFlagsKeepImportant: Bool = true;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumQuestFlags")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumQuestFlags-Description")
+	public let lootVacuumQuestFlags: EInputKey = EInputKey.IK_NumPad0;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")

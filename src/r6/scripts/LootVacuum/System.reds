@@ -146,6 +146,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		player.RegisterInputListener(this, n"LootVacuum_Once");
 		player.RegisterInputListener(this, n"LootVacuum_AutoToggle");
 		player.RegisterInputListener(this, n"LootVacuum_CleanUp");
+		player.RegisterInputListener(this, n"LootVacuum_QuestFlags");
 		player.RegisterInputListener(this, n"LootVacuum_PreviousRun");
 		player.RegisterInputListener(this, n"LootVacuum_NextRun");
 		player.RegisterInputListener(this, n"LootVacuum_ResetCounters");
@@ -383,6 +384,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.SetAuto(!this.m_auto, true);
 		} else if Equals(name, n"LootVacuum_CleanUp") && this.m_config.cleanUpEnabled {
 			this.CleanUpEmptyStacks();
+		} else if Equals(name, n"LootVacuum_QuestFlags") && this.m_config.questFlagsEnabled {
+			this.RemoveQuestFlags();
 		} else if this.m_config.panelEnabled {
 			if Equals(name, n"LootVacuum_PreviousRun") {
 				this.PageRun(-1);
@@ -693,26 +696,43 @@ public class LootVacuumSystem extends ScriptableSystem {
 			return;
 		}
 		let result = LootVacuumInventoryTools.CleanUpEmptyStacks(player, this.m_config.panelEnabled);
+		if result.changed {
+			this.ShowToolResult(result, "");
+			this.Error(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpChanged"));
+			return;
+		}
+		this.ShowToolResult(result, LootVacuumSystem.ToolText(result, n"LootVacuum-Message-CleanUp", n"LootVacuum-Message-CleanUpLeft", n"LootVacuum-Message-CleanUpNone"));
+	}
+
+	private func RemoveQuestFlags() -> Void {
+		let player = GetPlayer(this.GetGameInstance());
+		if !IsDefined(player) {
+			return;
+		}
+		let result = LootVacuumInventoryTools.RemoveQuestFlags(player, this.m_config.questFlagScope, this.m_config.questFlagsKeepImportant, this.m_config.panelEnabled);
+		this.m_looter.InvalidateOwned();
+		this.ShowToolResult(result, LootVacuumSystem.ToolText(result, n"LootVacuum-Message-QuestFlags", n"LootVacuum-Message-QuestFlagsLeft", n"LootVacuum-Message-QuestFlagsNone"));
+	}
+
+	private func ShowToolResult(result: ref<LootVacuumToolResult>, text: String) -> Void {
 		this.m_toolResult = result;
 		this.m_dataVersion += 1;
-		if result.changed {
-			this.Error(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpChanged"));
-		} else {
-			this.ShowMessage(LootVacuumSystem.CleanUpText(result), result.left > 0 ? SimpleMessageType.Negative : SimpleMessageType.Neutral);
+		if StrLen(text) > 0 {
+			this.ShowMessage(text, result.left > 0 ? SimpleMessageType.Negative : SimpleMessageType.Neutral);
 		}
 		this.RefreshHud();
 	}
 
-	private static func CleanUpText(result: ref<LootVacuumToolResult>) -> String {
+	private static func ToolText(result: ref<LootVacuumToolResult>, doneKey: CName, leftKey: CName, noneKey: CName) -> String {
 		if result.found == 0 {
-			return GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpNone");
+			return GetLocalizedTextByKey(noneKey);
 		}
-		let text = StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUp"), "{count}", IntToString(result.found - result.left));
+		let text = StrReplace(GetLocalizedTextByKey(doneKey), "{count}", IntToString(result.found - result.left));
 		if result.left > 0 {
-			text += " " + StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpLeft"), "{count}", IntToString(result.left));
+			text += " " + StrReplace(GetLocalizedTextByKey(leftKey), "{count}", IntToString(result.left));
 		}
 		if ArraySize(result.names) > 0 {
-			text += " " + GetLocalizedTextByKey(n"LootVacuum-Message-CleanUpPanel");
+			text += " " + GetLocalizedTextByKey(n"LootVacuum-Message-ToolPanel");
 		}
 		return text;
 	}

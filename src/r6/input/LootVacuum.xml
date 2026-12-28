@@ -4,6 +4,7 @@
 		<action name="LootVacuum_Once" map="LootVacuum_Once_Button" />
 		<action name="LootVacuum_AutoToggle" map="LootVacuum_AutoToggle_Button" />
 		<action name="LootVacuum_CleanUp" map="LootVacuum_CleanUp_Button" />
+		<action name="LootVacuum_QuestFlags" map="LootVacuum_QuestFlags_Button" />
 		<action name="LootVacuum_PreviousRun" map="LootVacuum_PreviousRun_Button" />
 		<action name="LootVacuum_NextRun" map="LootVacuum_NextRun_Button" />
 		<action name="LootVacuum_ResetCounters" map="LootVacuum_ResetCounters_Button" />
@@ -21,6 +22,9 @@
 	</mapping>
 	<mapping name="LootVacuum_CleanUp_Button" type="Button">
 		<button id="IK_NumPeriod" overridableUI="lootVacuumCleanUp" />
+	</mapping>
+	<mapping name="LootVacuum_QuestFlags_Button" type="Button">
+		<button id="IK_NumPad0" overridableUI="lootVacuumQuestFlags" />
 	</mapping>
 	<mapping name="LootVacuum_PreviousRun_Button" type="Button">
 		<button id="IK_PageUp" overridableUI="lootVacuumPreviousRun" />

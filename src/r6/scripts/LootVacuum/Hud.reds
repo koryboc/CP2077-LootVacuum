@@ -546,7 +546,7 @@ public class LootVacuumHud {
 
 		this.m_toolRow = this.AddHeader(n"", true);
 		let toolSlot = 0;
-		while toolSlot < 12 {
+		while toolSlot < 16 {
 			this.AddRow(n"");
 			toolSlot += 1;
 		}
