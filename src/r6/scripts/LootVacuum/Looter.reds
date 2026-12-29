@@ -714,7 +714,7 @@ public class LootVacuumLooter {
 		if expected > rank {
 			text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Upgrade");
 		}
-		if Equals(group, LootVacuumItemGroup.Food) && !protected && this.m_converter.WouldConvert(id, item.HasTag(n"Drink")) {
+		if this.m_converter.WouldConvert(id, LootVacuumConverter.KindOf(item, group)) {
 			text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Convert");
 		}
 		ArrayPush(result.itemResults, text);
@@ -890,10 +890,7 @@ public class LootVacuumLooter {
 		if !IsDefined(item) {
 			return false;
 		}
-		let protected = LootVacuumLooter.IsProtected(item);
-		let convertible = Equals(group, LootVacuumItemGroup.Food) && !protected;
-		let drink = convertible && item.HasTag(n"Drink");
-		let food = convertible && item.HasTag(n"Food");
+		let kind = LootVacuumConverter.KindOf(item, group);
 		let original = LootVacuumLooter.ItemRank(item);
 		if Equals(group, LootVacuumItemGroup.Weapons) {
 			ArrayPush(report.weaponIDs, id);
@@ -902,9 +899,9 @@ public class LootVacuumLooter {
 		if Equals(group, LootVacuumItemGroup.Weapons) && !ArrayContains(report.weaponIDs, id) {
 			ArrayPush(report.weaponIDs, id);
 		}
-		if drink || food {
+		if NotEquals(kind, LootVacuumConvertKind.None) {
 			let before = id;
-			id = this.m_converter.Convert(player, id, drink);
+			id = this.m_converter.Convert(player, id, kind);
 			if NotEquals(id, before) {
 				report.converted += 1;
 			}

@@ -13,7 +13,7 @@ Vacuum up the loot around V without opening every crate and searching every body
 - Only kills, the hotkey and containers entering or leaving the world start any work. Apart from the optional info panel, the robot vacuum is the only part that repeats, and it stops in menus and loading screens.
 - Gear up to a chosen quality can be sold or disassembled right when it is vacuumed up, and junk can be sold the same way.
 - Gear can be kept as one copy of each item, the best one, counting the inventory and the stash. Weapons that can be dual wielded are kept twice once V has the perk.
-- Food and drinks can be turned into one stack of your choice, for example water, as long as they have exactly the same effect.
+- Food, drinks and alcohol can be turned into one stack of your choice, for example water, as long as they have exactly the same effect.
 - Optional inventory tools apply the vacuuming rules to items already in the inventory, take the quest flag off items whose quest is done, so they can be sold or stored, and clean up empty stacks left by older versions. Each has its own key and only runs when turned on.
 - By default, quest containers, sources with quest markers and sources near objectives and side activities stay untouched, iconic items are left where they are, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
 
@@ -193,6 +193,7 @@ All settings are found in the game under **Mod Settings > Loot Vacuum**.
 | --- | --- |
 | Drinks | Off |
 | Food | Off |
+| Alcohol | Off |
 
 | Keep | Default |
 | --- | --- |

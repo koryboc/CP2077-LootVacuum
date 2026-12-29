@@ -82,6 +82,44 @@ enum LootVacuumDrinkTarget {
 	Water = 35
 }
 
+enum LootVacuumAlcoholTarget {
+	Off = 0,
+	TwentyFirstStout = 1,
+	AbydosClassic = 2,
+	AbydosKingSize = 3,
+	BrosephAle = 4,
+	BrosephLager = 5,
+	Bumelant = 6,
+	Chirrisco = 7,
+	Pitorro = 8,
+	TequilaEspecial = 9,
+	BlueGrass = 10,
+	BolshevikVodka = 11,
+	Conine = 12,
+	JoeTielsOkieHooch = 13,
+	Moonshine = 14,
+	ODickinWhiskey = 15,
+	PapaGarcin = 16,
+	PingoPalido = 17,
+	AbSynth = 18,
+	CentzonTotochtin = 19,
+	Champaradise = 20,
+	Donaghys = 21,
+	LaPerleDesAlpes = 22,
+	Randver = 23,
+	ArmagnacMassy = 24,
+	BaalbekArak = 25,
+	CalaveraFeliz = 26,
+	ChateauDelen = 27,
+	PaulNight = 28,
+	RomvlvsGin = 29,
+	SakeUtagawa = 30,
+	TrailerbrewBeer = 31,
+	JackieWelles = 32,
+	JohnnySilverhand = 33,
+	TheDavidMartinez = 34
+}
+
 enum LootVacuumFoodTarget {
 	Off = 0,
 	AllFoodsMeatDelight = 1,
@@ -1030,6 +1068,48 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayValues.Wontons", "LootVacuum-Value-FoodTarget-Wontons")
 	@runtimeProperty("ModSettings.displayValues.YikesTofu", "LootVacuum-Value-FoodTarget-YikesTofu")
 	public let convertFood: LootVacuumFoodTarget = LootVacuumFoodTarget.Off;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Convert")
+	@runtimeProperty("ModSettings.category.order", "14")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-convertAlcohol")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-convertAlcohol-Description")
+	@runtimeProperty("ModSettings.displayValues.Off", "LootVacuum-Value-AlcoholTarget-Off")
+	@runtimeProperty("ModSettings.displayValues.TwentyFirstStout", "LootVacuum-Value-AlcoholTarget-TwentyFirstStout")
+	@runtimeProperty("ModSettings.displayValues.AbydosClassic", "LootVacuum-Value-AlcoholTarget-AbydosClassic")
+	@runtimeProperty("ModSettings.displayValues.AbydosKingSize", "LootVacuum-Value-AlcoholTarget-AbydosKingSize")
+	@runtimeProperty("ModSettings.displayValues.BrosephAle", "LootVacuum-Value-AlcoholTarget-BrosephAle")
+	@runtimeProperty("ModSettings.displayValues.BrosephLager", "LootVacuum-Value-AlcoholTarget-BrosephLager")
+	@runtimeProperty("ModSettings.displayValues.Bumelant", "LootVacuum-Value-AlcoholTarget-Bumelant")
+	@runtimeProperty("ModSettings.displayValues.Chirrisco", "LootVacuum-Value-AlcoholTarget-Chirrisco")
+	@runtimeProperty("ModSettings.displayValues.Pitorro", "LootVacuum-Value-AlcoholTarget-Pitorro")
+	@runtimeProperty("ModSettings.displayValues.TequilaEspecial", "LootVacuum-Value-AlcoholTarget-TequilaEspecial")
+	@runtimeProperty("ModSettings.displayValues.BlueGrass", "LootVacuum-Value-AlcoholTarget-BlueGrass")
+	@runtimeProperty("ModSettings.displayValues.BolshevikVodka", "LootVacuum-Value-AlcoholTarget-BolshevikVodka")
+	@runtimeProperty("ModSettings.displayValues.Conine", "LootVacuum-Value-AlcoholTarget-Conine")
+	@runtimeProperty("ModSettings.displayValues.JoeTielsOkieHooch", "LootVacuum-Value-AlcoholTarget-JoeTielsOkieHooch")
+	@runtimeProperty("ModSettings.displayValues.Moonshine", "LootVacuum-Value-AlcoholTarget-Moonshine")
+	@runtimeProperty("ModSettings.displayValues.ODickinWhiskey", "LootVacuum-Value-AlcoholTarget-ODickinWhiskey")
+	@runtimeProperty("ModSettings.displayValues.PapaGarcin", "LootVacuum-Value-AlcoholTarget-PapaGarcin")
+	@runtimeProperty("ModSettings.displayValues.PingoPalido", "LootVacuum-Value-AlcoholTarget-PingoPalido")
+	@runtimeProperty("ModSettings.displayValues.AbSynth", "LootVacuum-Value-AlcoholTarget-AbSynth")
+	@runtimeProperty("ModSettings.displayValues.CentzonTotochtin", "LootVacuum-Value-AlcoholTarget-CentzonTotochtin")
+	@runtimeProperty("ModSettings.displayValues.Champaradise", "LootVacuum-Value-AlcoholTarget-Champaradise")
+	@runtimeProperty("ModSettings.displayValues.Donaghys", "LootVacuum-Value-AlcoholTarget-Donaghys")
+	@runtimeProperty("ModSettings.displayValues.LaPerleDesAlpes", "LootVacuum-Value-AlcoholTarget-LaPerleDesAlpes")
+	@runtimeProperty("ModSettings.displayValues.Randver", "LootVacuum-Value-AlcoholTarget-Randver")
+	@runtimeProperty("ModSettings.displayValues.ArmagnacMassy", "LootVacuum-Value-AlcoholTarget-ArmagnacMassy")
+	@runtimeProperty("ModSettings.displayValues.BaalbekArak", "LootVacuum-Value-AlcoholTarget-BaalbekArak")
+	@runtimeProperty("ModSettings.displayValues.CalaveraFeliz", "LootVacuum-Value-AlcoholTarget-CalaveraFeliz")
+	@runtimeProperty("ModSettings.displayValues.ChateauDelen", "LootVacuum-Value-AlcoholTarget-ChateauDelen")
+	@runtimeProperty("ModSettings.displayValues.PaulNight", "LootVacuum-Value-AlcoholTarget-PaulNight")
+	@runtimeProperty("ModSettings.displayValues.RomvlvsGin", "LootVacuum-Value-AlcoholTarget-RomvlvsGin")
+	@runtimeProperty("ModSettings.displayValues.SakeUtagawa", "LootVacuum-Value-AlcoholTarget-SakeUtagawa")
+	@runtimeProperty("ModSettings.displayValues.TrailerbrewBeer", "LootVacuum-Value-AlcoholTarget-TrailerbrewBeer")
+	@runtimeProperty("ModSettings.displayValues.JackieWelles", "LootVacuum-Value-AlcoholTarget-JackieWelles")
+	@runtimeProperty("ModSettings.displayValues.JohnnySilverhand", "LootVacuum-Value-AlcoholTarget-JohnnySilverhand")
+	@runtimeProperty("ModSettings.displayValues.TheDavidMartinez", "LootVacuum-Value-AlcoholTarget-TheDavidMartinez")
+	public let convertAlcohol: LootVacuumAlcoholTarget = LootVacuumAlcoholTarget.Off;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Keep")

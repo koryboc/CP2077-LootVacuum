@@ -1,9 +1,18 @@
+enum LootVacuumConvertKind {
+	None = 0,
+	Drink = 1,
+	Food = 2,
+	Alcohol = 3
+}
+
 public class LootVacuumConverter {
 	private let m_config: wref<LootVacuumConfig>;
 	private let m_drinkTarget: TweakDBID;
 	private let m_drinkEffects: array<TweakDBID>;
 	private let m_foodTarget: TweakDBID;
 	private let m_foodEffects: array<TweakDBID>;
+	private let m_alcoholTarget: TweakDBID;
+	private let m_alcoholEffects: array<TweakDBID>;
 
 	public func Refresh(config: ref<LootVacuumConfig>) -> Void {
 		if this.m_config == config {
@@ -12,20 +21,54 @@ public class LootVacuumConverter {
 		this.m_config = config;
 		this.m_drinkTarget = LootVacuumConverter.Target(config, true);
 		this.m_foodTarget = LootVacuumConverter.Target(config, false);
-		this.m_drinkEffects = TDBID.IsValid(this.m_drinkTarget) ? LootVacuumConverter.ConsumeEffects(ItemID.FromTDBID(this.m_drinkTarget), n"Drink") : [];
-		this.m_foodEffects = TDBID.IsValid(this.m_foodTarget) ? LootVacuumConverter.ConsumeEffects(ItemID.FromTDBID(this.m_foodTarget), n"Eat") : [];
+		this.m_alcoholTarget = LootVacuumConverter.AlcoholTarget(config);
+		this.m_drinkEffects = LootVacuumConverter.TargetEffects(this.m_drinkTarget, n"Drink");
+		this.m_foodEffects = LootVacuumConverter.TargetEffects(this.m_foodTarget, n"Eat");
+		this.m_alcoholEffects = LootVacuumConverter.TargetEffects(this.m_alcoholTarget, n"Consume");
 	}
 
-	public func Convert(player: ref<PlayerPuppet>, id: ItemID, drink: Bool) -> ItemID {
-		return drink
-			? LootVacuumConverter.Swap(player, id, n"Drink", this.m_drinkTarget, this.m_drinkEffects)
-			: LootVacuumConverter.Swap(player, id, n"Eat", this.m_foodTarget, this.m_foodEffects);
+	public static func KindOf(item: wref<gameItemData>, group: LootVacuumItemGroup) -> LootVacuumConvertKind {
+		if LootVacuumLooter.IsProtected(item) {
+			return LootVacuumConvertKind.None;
+		}
+		if Equals(group, LootVacuumItemGroup.Alcohol) {
+			return ItemID.GetTDBID(item.GetID()) == t"Items.KerryAlcohol1" ? LootVacuumConvertKind.None : LootVacuumConvertKind.Alcohol;
+		}
+		if Equals(group, LootVacuumItemGroup.Food) {
+			return item.HasTag(n"Drink") ? LootVacuumConvertKind.Drink : item.HasTag(n"Food") ? LootVacuumConvertKind.Food : LootVacuumConvertKind.None;
+		}
+		return LootVacuumConvertKind.None;
 	}
 
-	public func WouldConvert(id: ItemID, drink: Bool) -> Bool {
-		return drink
-			? LootVacuumConverter.CanSwap(id, n"Drink", this.m_drinkTarget, this.m_drinkEffects)
-			: LootVacuumConverter.CanSwap(id, n"Eat", this.m_foodTarget, this.m_foodEffects);
+	public func Convert(player: ref<PlayerPuppet>, id: ItemID, kind: LootVacuumConvertKind) -> ItemID {
+		switch kind {
+			case LootVacuumConvertKind.Drink:
+				return LootVacuumConverter.Swap(player, id, n"Drink", this.m_drinkTarget, this.m_drinkEffects);
+			case LootVacuumConvertKind.Food:
+				return LootVacuumConverter.Swap(player, id, n"Eat", this.m_foodTarget, this.m_foodEffects);
+			case LootVacuumConvertKind.Alcohol:
+				return LootVacuumConverter.Swap(player, id, n"Consume", this.m_alcoholTarget, this.m_alcoholEffects);
+			default:
+				return id;
+		}
+	}
+
+	public func WouldConvert(id: ItemID, kind: LootVacuumConvertKind) -> Bool {
+		switch kind {
+			case LootVacuumConvertKind.Drink:
+				return LootVacuumConverter.CanSwap(id, n"Drink", this.m_drinkTarget, this.m_drinkEffects);
+			case LootVacuumConvertKind.Food:
+				return LootVacuumConverter.CanSwap(id, n"Eat", this.m_foodTarget, this.m_foodEffects);
+			case LootVacuumConvertKind.Alcohol:
+				return LootVacuumConverter.CanSwap(id, n"Consume", this.m_alcoholTarget, this.m_alcoholEffects);
+			default:
+				return false;
+		}
+	}
+
+	private static func TargetEffects(target: TweakDBID, action: CName) -> array<TweakDBID> {
+		let effects: array<TweakDBID>;
+		return TDBID.IsValid(target) ? LootVacuumConverter.ConsumeEffects(ItemID.FromTDBID(target), action) : effects;
 	}
 
 	private static func CanSwap(id: ItemID, action: CName, target: TweakDBID, targetEffects: array<TweakDBID>) -> Bool {
@@ -284,6 +327,81 @@ public class LootVacuumConverter {
 				return t"Items.LowQualityFood10";
 			case LootVacuumFoodTarget.YikesTofu:
 				return t"Items.MediumQualityFood8";
+			default:
+				return TDBID.None();
+		}
+	}
+
+	private static func AlcoholTarget(config: ref<LootVacuumConfig>) -> TweakDBID {
+		switch config.convertAlcohol {
+			case LootVacuumAlcoholTarget.TwentyFirstStout:
+				return t"Items.LowQualityAlcohol5";
+			case LootVacuumAlcoholTarget.AbydosClassic:
+				return t"Items.LowQualityAlcohol1";
+			case LootVacuumAlcoholTarget.AbydosKingSize:
+				return t"Items.LowQualityAlcohol2";
+			case LootVacuumAlcoholTarget.BrosephAle:
+				return t"Items.LowQualityAlcohol3";
+			case LootVacuumAlcoholTarget.BrosephLager:
+				return t"Items.LowQualityAlcohol4";
+			case LootVacuumAlcoholTarget.Bumelant:
+				return t"Items.LowQualityAlcohol6";
+			case LootVacuumAlcoholTarget.Chirrisco:
+				return t"Items.LowQualityAlcohol7";
+			case LootVacuumAlcoholTarget.Pitorro:
+				return t"Items.LowQualityAlcohol8";
+			case LootVacuumAlcoholTarget.TequilaEspecial:
+				return t"Items.LowQualityAlcohol9";
+			case LootVacuumAlcoholTarget.BlueGrass:
+				return t"Items.MediumQualityAlcohol7";
+			case LootVacuumAlcoholTarget.BolshevikVodka:
+				return t"Items.MediumQualityAlcohol3";
+			case LootVacuumAlcoholTarget.Conine:
+				return t"Items.MediumQualityAlcohol4";
+			case LootVacuumAlcoholTarget.JoeTielsOkieHooch:
+				return t"Items.MediumQualityAlcohol5";
+			case LootVacuumAlcoholTarget.Moonshine:
+				return t"Items.NomadsAlcohol1";
+			case LootVacuumAlcoholTarget.ODickinWhiskey:
+				return t"Items.MediumQualityAlcohol2";
+			case LootVacuumAlcoholTarget.PapaGarcin:
+				return t"Items.MediumQualityAlcohol6";
+			case LootVacuumAlcoholTarget.PingoPalido:
+				return t"Items.MediumQualityAlcohol1";
+			case LootVacuumAlcoholTarget.AbSynth:
+				return t"Items.GoodQualityAlcohol4";
+			case LootVacuumAlcoholTarget.CentzonTotochtin:
+				return t"Items.GoodQualityAlcohol2";
+			case LootVacuumAlcoholTarget.Champaradise:
+				return t"Items.GoodQualityAlcohol5";
+			case LootVacuumAlcoholTarget.Donaghys:
+				return t"Items.GoodQualityAlcohol1";
+			case LootVacuumAlcoholTarget.LaPerleDesAlpes:
+				return t"Items.GoodQualityAlcohol6";
+			case LootVacuumAlcoholTarget.Randver:
+				return t"Items.GoodQualityAlcohol3";
+			case LootVacuumAlcoholTarget.ArmagnacMassy:
+				return t"Items.TopQualityAlcohol3";
+			case LootVacuumAlcoholTarget.BaalbekArak:
+				return t"Items.TopQualityAlcohol5";
+			case LootVacuumAlcoholTarget.CalaveraFeliz:
+				return t"Items.TopQualityAlcohol1";
+			case LootVacuumAlcoholTarget.ChateauDelen:
+				return t"Items.TopQualityAlcohol2";
+			case LootVacuumAlcoholTarget.PaulNight:
+				return t"Items.TopQualityAlcohol7";
+			case LootVacuumAlcoholTarget.RomvlvsGin:
+				return t"Items.TopQualityAlcohol6";
+			case LootVacuumAlcoholTarget.SakeUtagawa:
+				return t"Items.TopQualityAlcohol4";
+			case LootVacuumAlcoholTarget.TrailerbrewBeer:
+				return t"Items.NomadsAlcohol2";
+			case LootVacuumAlcoholTarget.JackieWelles:
+				return t"Items.TopQualityAlcohol9";
+			case LootVacuumAlcoholTarget.JohnnySilverhand:
+				return t"Items.TopQualityAlcohol8";
+			case LootVacuumAlcoholTarget.TheDavidMartinez:
+				return t"Items.TopQualityAlcohol10";
 			default:
 				return TDBID.None();
 		}
