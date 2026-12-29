@@ -5,6 +5,7 @@ public class LootVacuumToolResult {
 	public let changed: Bool;
 	public let names: array<String>;
 	public let details: array<String>;
+	public let report: ref<LootVacuumReport>;
 
 	public func AddLine(id: ItemID, detail: String) -> Void {
 		ArrayPush(this.names, LootVacuumInventoryTools.ItemLabel(id));

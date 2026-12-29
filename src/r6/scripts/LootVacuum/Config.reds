@@ -1624,6 +1624,20 @@ public class LootVacuumConfig {
 	public let lootVacuumQuestFlags: EInputKey = EInputKey.IK_NumPad0;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-inventoryRulesEnabled")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-inventoryRulesEnabled-Description")
+	public let inventoryRulesEnabled: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumInventoryRules")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumInventoryRules-Description")
+	public let lootVacuumInventoryRules: EInputKey = EInputKey.IK_NumPad1;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")
 	@runtimeProperty("ModSettings.category.order", "22")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-widgetEnabled")

@@ -14,6 +14,7 @@ Vacuum up the loot around V without opening every crate and searching every body
 - Gear up to a chosen quality can be sold or disassembled right when it is vacuumed up, and junk can be sold the same way.
 - Gear can be kept as one copy of each item, the best one, counting the inventory and the stash. Weapons that can be dual wielded are kept twice once V has the perk.
 - Food and drinks can be turned into one stack of your choice, for example water, as long as they have exactly the same effect.
+- Optional inventory tools apply the vacuuming rules to items already in the inventory, take the quest flag off items whose quest is done, so they can be sold or stored, and clean up empty stacks left by older versions. Each has its own key and only runs when turned on.
 - By default, quest containers, sources with quest markers and sources near objectives and side activities stay untouched, iconic items are left where they are, nothing is taken from other floors or from behind walls, and V never becomes overencumbered.
 
 ## HUD
@@ -47,12 +48,13 @@ Vacuum up the loot around V without opening every crate and searching every body
 | Toggle Robot Vacuum | Insert |
 | Clean Up Key | Num Del |
 | Remove Key | Num 0 |
+| Apply Key | Num 1 |
 | Info Panel Key | Num / |
 | Previous Run | Num - |
 | Next Run | Num + |
 | Reset Counters | Num * |
 
-Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the Clean Up Key and the Remove Key under **Inventory Tools** and the keys for opening the info panel, browsing runs and resetting counters under **Info Panel**. The Clean Up Key only works while Clean Up Empty Stacks is on, the Remove Key only while Remove Quest Flags is on and the Info Panel Key only while Open With Key is on.
+Keys can be changed in the Mod Settings. Vacuum Once and Toggle Robot Vacuum are under **General**, the Clean Up Key, the Remove Key and the Apply Key under **Inventory Tools** and the keys for opening the info panel, browsing runs and resetting counters under **Info Panel**. The Clean Up Key only works while Clean Up Empty Stacks is on, the Remove Key only while Remove Quest Flags is on, the Apply Key only while Apply Rules To Inventory is on and the Info Panel Key only while Open With Key is on.
 
 ### Settings
 
@@ -273,6 +275,8 @@ All settings are found in the game under **Mod Settings > Loot Vacuum**.
 | &nbsp;&nbsp;&nbsp;&nbsp;Applies To | Weapons And Clothing |
 | &nbsp;&nbsp;&nbsp;&nbsp;Keep Important Items Flagged | on |
 | &nbsp;&nbsp;&nbsp;&nbsp;Remove Key | Num 0 |
+| Apply Rules To Inventory | off |
+| &nbsp;&nbsp;&nbsp;&nbsp;Apply Key | Num 1 |
 
 | Widget | Default |
 | --- | --- |

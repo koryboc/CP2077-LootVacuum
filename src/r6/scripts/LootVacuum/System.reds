@@ -152,6 +152,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		player.RegisterInputListener(this, n"LootVacuum_AutoToggle");
 		player.RegisterInputListener(this, n"LootVacuum_CleanUp");
 		player.RegisterInputListener(this, n"LootVacuum_QuestFlags");
+		player.RegisterInputListener(this, n"LootVacuum_InventoryRules");
 		player.RegisterInputListener(this, n"LootVacuum_PanelToggle");
 		player.RegisterInputListener(this, n"LootVacuum_PreviousRun");
 		player.RegisterInputListener(this, n"LootVacuum_NextRun");
@@ -393,6 +394,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.CleanUpEmptyStacks();
 		} else if Equals(name, n"LootVacuum_QuestFlags") && this.m_config.questFlagsEnabled {
 			this.RemoveQuestFlags();
+		} else if Equals(name, n"LootVacuum_InventoryRules") && this.m_config.inventoryRulesEnabled {
+			this.ApplyRulesToInventory();
 		} else if Equals(name, n"LootVacuum_PanelToggle") && this.m_config.panelKeyEnabled {
 			this.TogglePanel();
 		} else if this.IsPanelActive() {
@@ -732,6 +735,43 @@ public class LootVacuumSystem extends ScriptableSystem {
 		let result = LootVacuumInventoryTools.RemoveQuestFlags(player, this.m_config.questFlagScope, this.m_config.questFlagsKeepImportant, this.IsPanelActive());
 		this.m_looter.InvalidateOwned();
 		this.ShowToolResult(result, LootVacuumSystem.ToolText(result, n"LootVacuum-Message-QuestFlags", n"LootVacuum-Message-QuestFlagsLeft", n"LootVacuum-Message-QuestFlagsNone"));
+	}
+
+	private func ApplyRulesToInventory() -> Void {
+		let player = GetPlayer(this.GetGameInstance());
+		if !IsDefined(player) || this.IsSuspended() {
+			return;
+		}
+		let result = this.m_looter.ApplyRulesToInventory(player, this.m_config, this.IsPanelActive());
+		let report = result.report;
+		for id in report.seenIDs {
+			ArrayPush(this.m_seenIDs, id);
+		}
+		for id in report.weaponIDs {
+			ArrayPush(this.m_vacuumedWeapons, id);
+		}
+		this.Schedule(LootVacuumTimerKind.LootedEnd, 2.5);
+		this.m_looter.InvalidateOwned();
+		this.ShowToolResult(result, LootVacuumSystem.InventoryRulesText(result));
+	}
+
+	private static func InventoryRulesText(result: ref<LootVacuumToolResult>) -> String {
+		if result.found == 0 {
+			return GetLocalizedTextByKey(n"LootVacuum-Message-InventoryRulesNone");
+		}
+		let report = result.report;
+		let text = GetLocalizedTextByKey(n"LootVacuum-Message-InventoryRules");
+		text = StrReplace(text, "{count}", IntToString(result.found));
+		text = StrReplace(text, "{upgraded}", IntToString(report.upgraded));
+		text = StrReplace(text, "{converted}", IntToString(report.converted));
+		text = StrReplace(text, "{sold}", IntToString(report.sold));
+		text = StrReplace(text, "{eddies}", IntToString(report.earned));
+		text = StrReplace(text, "{disassembled}", IntToString(report.disassembled));
+		text = StrReplace(text, "{seen}", IntToString(ArraySize(report.seenIDs)));
+		if ArraySize(result.names) > 0 {
+			text += " " + GetLocalizedTextByKey(n"LootVacuum-Message-ToolPanel");
+		}
+		return text;
 	}
 
 	private func ShowToolResult(result: ref<LootVacuumToolResult>, text: String) -> Void {

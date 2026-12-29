@@ -815,12 +815,6 @@ public class LootVacuumLooter {
 			report.left += 1;
 			return false;
 		}
-		if Equals(group, LootVacuumItemGroup.Weapons) {
-			ArrayPush(report.weaponIDs, id);
-		}
-		let convertible = Equals(group, LootVacuumItemGroup.Food) && !protected;
-		let drink = convertible && item.HasTag(n"Drink");
-		let food = convertible && item.HasTag(n"Food");
 		if !this.Transfer(transactions, source, item) {
 			report.failed = true;
 			report.left += 1;
@@ -829,7 +823,81 @@ public class LootVacuumLooter {
 		if rank >= 4 || iconic {
 			report.valuable = true;
 		}
-		let original = rank;
+		if this.ApplyRules(transactions, id, group, unique, key, true, report) {
+			this.m_weight += weight;
+		}
+		return true;
+	}
+
+	public func ApplyRulesToInventory(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, detailed: Bool) -> ref<LootVacuumToolResult> {
+		this.m_config = config;
+		this.m_player = player;
+		this.m_converter.Refresh(config);
+		this.m_owned.Invalidate();
+		this.m_owned.Ensure(player, config);
+		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
+		let result = new LootVacuumToolResult();
+		result.title = n"LootVacuum-Label-ApplyRules";
+		result.report = new LootVacuumReport();
+		let report = result.report;
+		for id in this.InventoryCandidates(transactions) {
+			let item = transactions.GetItemData(player, id);
+			if IsDefined(item) {
+				let group = LootVacuumLooter.GetGroup(item);
+				let unique = LootVacuumOwned.IsUnique(config, group);
+				let key = unique ? LootVacuumUpgrader.FamilyKey(id) : "";
+				if unique {
+					this.m_owned.Remove(id);
+				}
+				let sold = report.sold;
+				let disassembled = report.disassembled;
+				let upgraded = report.upgraded;
+				let converted = report.converted;
+				let seen = ArraySize(report.seenIDs);
+				this.ApplyRules(transactions, id, group, unique, key, false, report);
+				let changes = LootVacuumLooter.ChangeText(report.sold - sold, report.disassembled - disassembled, report.upgraded - upgraded, report.converted - converted, ArraySize(report.seenIDs) - seen);
+				if StrLen(changes) > 0 {
+					result.found += 1;
+					if detailed {
+						result.AddLine(id, changes);
+					}
+				}
+			}
+		}
+		return result;
+	}
+
+	private func InventoryCandidates(transactions: ref<TransactionSystem>) -> array<ItemID> {
+		let player = this.m_player;
+		let items: array<wref<gameItemData>>;
+		transactions.GetItemList(player, items);
+		let ids: array<ItemID>;
+		for item in items {
+			if IsDefined(item) && item.GetQuantity() > 0 && !LootVacuumLooter.IsProtected(item) && !RPGManager.IsItemEquipped(player, item.GetID()) {
+				let group = LootVacuumLooter.GetGroup(item);
+				if NotEquals(group, LootVacuumItemGroup.Money) && !LootVacuumLooter.IsHidden(item, group) {
+					ArrayPush(ids, item.GetID());
+				}
+			}
+		}
+		return ids;
+	}
+
+	private func ApplyRules(transactions: ref<TransactionSystem>, id: ItemID, group: LootVacuumItemGroup, unique: Bool, key: String, readShards: Bool, report: ref<LootVacuumReport>) -> Bool {
+		let player = this.m_player;
+		let config = this.m_config;
+		let item = transactions.GetItemData(player, id);
+		if !IsDefined(item) {
+			return false;
+		}
+		let protected = LootVacuumLooter.IsProtected(item);
+		let convertible = Equals(group, LootVacuumItemGroup.Food) && !protected;
+		let drink = convertible && item.HasTag(n"Drink");
+		let food = convertible && item.HasTag(n"Food");
+		let original = LootVacuumLooter.ItemRank(item);
+		if Equals(group, LootVacuumItemGroup.Weapons) {
+			ArrayPush(report.weaponIDs, id);
+		}
 		id = LootVacuumUpgrader.Upgrade(player, config, id, group);
 		if Equals(group, LootVacuumItemGroup.Weapons) && !ArrayContains(report.weaponIDs, id) {
 			ArrayPush(report.weaponIDs, id);
@@ -842,11 +910,11 @@ public class LootVacuumLooter {
 			}
 		}
 		let taken = transactions.GetItemData(player, id);
-		rank = IsDefined(taken) ? LootVacuumLooter.ItemRank(taken) : rank;
+		let rank = IsDefined(taken) ? LootVacuumLooter.ItemRank(taken) : original;
 		if rank > original {
 			report.upgraded += 1;
 		}
-		action = IsDefined(taken) ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
+		let action = IsDefined(taken) ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
 		if unique && IsDefined(taken) && Equals(action, LootVacuumRecycleAction.Keep) && this.m_owned.Count(key, id) >= LootVacuumOwned.Limit(player, taken, group) {
 			if rank > this.m_owned.WorstRank(key, id) {
 				this.ReplaceWorse(transactions, key, id, rank, group, report);
@@ -856,13 +924,12 @@ public class LootVacuumLooter {
 		}
 		if NotEquals(action, LootVacuumRecycleAction.Keep) {
 			this.Dispose(id, action, report);
-			return true;
+			return false;
 		}
-		this.m_weight += weight;
 		if unique {
 			this.m_owned.Add(key, id, rank, true);
 		}
-		if this.ReadShard(id) || this.ShouldMarkSeen(taken, group) {
+		if (readShards && this.ReadShard(id)) || this.ShouldMarkSeen(taken, group) {
 			this.MarkSeen(id, report);
 		}
 		return true;
@@ -1008,6 +1075,30 @@ public class LootVacuumLooter {
 		let request = new UIScriptableSystemInventoryInspectItem();
 		request.itemID = id;
 		ui.QueueRequest(request);
+	}
+
+	private static func ChangeText(sold: Int32, disassembled: Int32, upgraded: Int32, converted: Int32, seen: Int32) -> String {
+		let parts: array<String>;
+		if upgraded > 0 {
+			ArrayPush(parts, GetLocalizedTextByKey(n"LootVacuum-Text-RuleUpgraded"));
+		}
+		if converted > 0 {
+			ArrayPush(parts, GetLocalizedTextByKey(n"LootVacuum-Text-RuleConverted"));
+		}
+		if sold > 0 {
+			ArrayPush(parts, GetLocalizedTextByKey(n"LootVacuum-Text-RuleSold"));
+		}
+		if disassembled > 0 {
+			ArrayPush(parts, GetLocalizedTextByKey(n"LootVacuum-Text-RuleDisassembled"));
+		}
+		if seen > 0 {
+			ArrayPush(parts, GetLocalizedTextByKey(n"LootVacuum-Text-RuleSeen"));
+		}
+		let text = "";
+		for part in parts {
+			text = StrLen(text) > 0 ? text + ", " + part : part;
+		}
+		return text;
 	}
 
 	private static func IsHidden(item: wref<gameItemData>, group: LootVacuumItemGroup) -> Bool {
