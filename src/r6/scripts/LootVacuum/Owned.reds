@@ -47,7 +47,7 @@ public class LootVacuumOwned {
 				let group = LootVacuumLooter.GetGroup(item);
 				if LootVacuumOwned.IsUnique(config, group) {
 					let id = item.GetID();
-					let movable = !RPGManager.IsItemEquipped(player, id) && !LootVacuumLooter.IsProtected(item);
+					let movable = !RPGManager.IsItemEquipped(player, id) && !LootVacuumLooter.IsProtected(item, config);
 					this.Add(LootVacuumOwned.KeyOf(id, group), id, LootVacuumLooter.ItemRank(item), movable);
 				}
 			}
@@ -155,7 +155,7 @@ public class LootVacuumOwned {
 	}
 
 	public static func KeyOf(id: ItemID, group: LootVacuumItemGroup) -> String {
-		if Equals(group, LootVacuumItemGroup.Weapons) || Equals(group, LootVacuumItemGroup.WeaponMods) {
+		if Equals(group, LootVacuumItemGroup.Weapons) || Equals(group, LootVacuumItemGroup.WeaponMods) || Equals(group, LootVacuumItemGroup.Programs) {
 			let record = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(id));
 			let name = IsDefined(record) ? LocKeyToString(record.DisplayName()) : "";
 			if StrLen(name) > 0 {

@@ -20,6 +20,30 @@ local function start(group, tier)
     missing = 0
 end
 
+local function sortByQuality(group)
+    for _, tier in ipairs(group.tiers) do
+        tier.ids = {}
+    end
+    for _, id in ipairs(group.candidates) do
+        local quality = TweakDB:GetFlat(id .. ".quality")
+        if quality and not string.find(id, "PlusPlus", 1, true) then
+            for _, tier in ipairs(group.tiers) do
+                if quality.hash == TweakDBID.new(tier.quality).hash then
+                    table.insert(tier.ids, id)
+                end
+            end
+        end
+    end
+end
+
+registerForEvent("onInit", function()
+    for _, group in ipairs(groups) do
+        if group.candidates then
+            sortByQuality(group)
+        end
+    end
+end)
+
 registerForEvent("onOverlayOpen", function() overlayOpen = true end)
 registerForEvent("onOverlayClose", function() overlayOpen = false end)
 

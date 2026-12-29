@@ -182,12 +182,13 @@ All settings are found in the game under **Mod Settings > Loot Vacuum**.
 | Quickhacks | Any |
 | Crafting Components | Any |
 
-| Upgrades (Experimental) | Default |
+| Upgrades | Default |
 | --- | --- |
 | Weapons | Off |
 | Weapon Mods | Off |
 | Clothing | Off |
 | Cyberware | Off |
+| Quickhacks | Off |
 
 | Convert | Default |
 | --- | --- |

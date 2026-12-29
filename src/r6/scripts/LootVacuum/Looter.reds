@@ -668,7 +668,7 @@ public class LootVacuumLooter {
 		if item.HasTag(n"HeavyWeapon") || Equals(EquipmentSystem.GetEquipAreaType(item.GetID()), gamedataEquipmentArea.WeaponHeavy) {
 			return n"LootVacuum-Reason-Heavy";
 		}
-		if RPGManager.IsItemIconic(item) && NotEquals(config.vacuumIconic, LootVacuumIconicRule.FollowRules) {
+		if LootVacuumLooter.IsIconic(item, config) && NotEquals(config.vacuumIconic, LootVacuumIconicRule.FollowRules) {
 			return Equals(config.vacuumIconic, LootVacuumIconicRule.Always) ? n"" : n"LootVacuum-Reason-Iconic";
 		}
 		if !this.IsGroupEnabled(group) {
@@ -692,7 +692,7 @@ public class LootVacuumLooter {
 		let player = this.m_player;
 		let config = this.m_config;
 		let id = item.GetID();
-		let protected = LootVacuumLooter.IsProtected(item);
+		let protected = LootVacuumLooter.IsProtected(item, config);
 		let rank = LootVacuumLooter.ItemRank(item);
 		let expected = protected ? rank : Max(rank, LootVacuumUpgrader.UpgradeTarget(config, group));
 		let action = LootVacuumRecycler.Decide(player, config, item, group, expected, true);
@@ -714,7 +714,7 @@ public class LootVacuumLooter {
 		if expected > rank {
 			text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Upgrade");
 		}
-		if this.m_converter.WouldConvert(id, LootVacuumConverter.KindOf(item, group)) {
+		if this.m_converter.WouldConvert(id, LootVacuumConverter.KindOf(item, group, config)) {
 			text += ", " + GetLocalizedTextByKey(n"LootVacuum-Decision-Convert");
 		}
 		ArrayPush(result.itemResults, text);
@@ -792,8 +792,8 @@ public class LootVacuumLooter {
 		let player = this.m_player;
 		let config = this.m_config;
 		let id = item.GetID();
-		let iconic = RPGManager.IsItemIconic(item);
-		let protected = LootVacuumLooter.IsProtected(item);
+		let iconic = LootVacuumLooter.IsIconic(item, config);
+		let protected = LootVacuumLooter.IsProtected(item, config);
 		let rank = LootVacuumLooter.ItemRank(item);
 		let expected = protected ? rank : Max(rank, LootVacuumUpgrader.UpgradeTarget(config, group));
 		let unique = !protected && LootVacuumOwned.IsUnique(config, group);
@@ -892,7 +892,7 @@ public class LootVacuumLooter {
 		transactions.GetItemList(player, items);
 		let ids: array<ItemID>;
 		for item in items {
-			if IsDefined(item) && item.GetQuantity() > 0 && !LootVacuumLooter.IsProtected(item) && !RPGManager.IsItemEquipped(player, item.GetID()) {
+			if IsDefined(item) && item.GetQuantity() > 0 && !LootVacuumLooter.IsProtected(item, this.m_config) && !RPGManager.IsItemEquipped(player, item.GetID()) {
 				let group = LootVacuumLooter.GetGroup(item);
 				if NotEquals(group, LootVacuumItemGroup.Money) && !LootVacuumLooter.IsHidden(item, group) {
 					ArrayPush(ids, item.GetID());
@@ -909,25 +909,27 @@ public class LootVacuumLooter {
 		if !IsDefined(item) {
 			return false;
 		}
-		let kind = LootVacuumConverter.KindOf(item, group);
+		let kind = LootVacuumConverter.KindOf(item, group, config);
 		let original = LootVacuumLooter.ItemRank(item);
 		if Equals(group, LootVacuumItemGroup.Weapons) {
 			ArrayPush(report.weaponIDs, id);
 		}
+		let before = id;
 		id = LootVacuumUpgrader.Upgrade(player, config, id, group);
+		let swapped = NotEquals(id, before);
 		if Equals(group, LootVacuumItemGroup.Weapons) && !ArrayContains(report.weaponIDs, id) {
 			ArrayPush(report.weaponIDs, id);
 		}
 		if NotEquals(kind, LootVacuumConvertKind.None) {
-			let before = id;
+			let unconverted = id;
 			id = this.m_converter.Convert(player, id, kind);
-			if NotEquals(id, before) {
+			if NotEquals(id, unconverted) {
 				report.converted += 1;
 			}
 		}
 		let taken = transactions.GetItemData(player, id);
 		let rank = IsDefined(taken) ? LootVacuumLooter.ItemRank(taken) : original;
-		if rank > original {
+		if swapped || rank > original {
 			report.upgraded += 1;
 		}
 		let action = IsDefined(taken) ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
@@ -1036,7 +1038,7 @@ public class LootVacuumLooter {
 		if !IsDefined(item) {
 			return false;
 		}
-		if RPGManager.IsItemIconic(item) {
+		if LootVacuumLooter.IsIconic(item, this.m_config) {
 			return this.m_config.seenIconic;
 		}
 		if item.HasTag(n"Quest") {
@@ -1385,7 +1387,14 @@ public class LootVacuumLooter {
 		return LootVacuumItemGroup.Other;
 	}
 
-	public static func IsProtected(item: wref<gameItemData>) -> Bool = RPGManager.IsItemIconic(item) || item.HasTag(n"Quest");
+	public static func IsIconic(item: wref<gameItemData>, config: ref<LootVacuumConfig>) -> Bool {
+		if !RPGManager.IsItemIconic(item) {
+			return false;
+		}
+		return !config.TreatsIconicProgramsAsGear() || NotEquals(LootVacuumLooter.GetGroup(item), LootVacuumItemGroup.Programs);
+	}
+
+	public static func IsProtected(item: wref<gameItemData>, config: ref<LootVacuumConfig>) -> Bool = LootVacuumLooter.IsIconic(item, config) || item.HasTag(n"Quest");
 
 	public static func ItemRank(item: wref<gameItemData>) -> Int32 = LootVacuumLooter.QualityRank(RPGManager.GetItemDataQuality(item));
 

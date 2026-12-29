@@ -27,8 +27,8 @@ public class LootVacuumConverter {
 		this.m_alcoholEffects = LootVacuumConverter.TargetEffects(this.m_alcoholTarget, n"Consume");
 	}
 
-	public static func KindOf(item: wref<gameItemData>, group: LootVacuumItemGroup) -> LootVacuumConvertKind {
-		if LootVacuumLooter.IsProtected(item) {
+	public static func KindOf(item: wref<gameItemData>, group: LootVacuumItemGroup, config: ref<LootVacuumConfig>) -> LootVacuumConvertKind {
+		if LootVacuumLooter.IsProtected(item, config) {
 			return LootVacuumConvertKind.None;
 		}
 		if Equals(group, LootVacuumItemGroup.Alcohol) {

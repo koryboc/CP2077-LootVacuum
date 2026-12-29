@@ -6,7 +6,7 @@ enum LootVacuumRecycleAction {
 
 public abstract class LootVacuumRecycler {
 	public static func Decide(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, item: wref<gameItemData>, group: LootVacuumItemGroup, rank: Int32, allowKeep: Bool) -> LootVacuumRecycleAction {
-		if !IsDefined(player) || !IsDefined(item) || LootVacuumLooter.IsProtected(item) {
+		if !IsDefined(player) || !IsDefined(item) || LootVacuumLooter.IsProtected(item, config) {
 			return LootVacuumRecycleAction.Keep;
 		}
 		switch group {

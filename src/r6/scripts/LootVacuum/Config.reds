@@ -34,6 +34,15 @@ enum LootVacuumUpgradeQuality {
 	Legendary = 4
 }
 
+enum LootVacuumProgramUpgrade {
+	Off = 0,
+	Uncommon = 1,
+	Rare = 2,
+	Epic = 3,
+	Legendary = 4,
+	Iconic = 5
+}
+
 enum LootVacuumUpTo {
 	Never = 0,
 	Common = 1,
@@ -956,6 +965,19 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-UpgradeQuality-Epic")
 	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-UpgradeQuality-Legendary")
 	public let upgradeCyberware: LootVacuumUpgradeQuality = LootVacuumUpgradeQuality.Off;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Upgrades")
+	@runtimeProperty("ModSettings.category.order", "13")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-upgradePrograms")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-upgradePrograms-Description")
+	@runtimeProperty("ModSettings.displayValues.Off", "LootVacuum-Value-UpgradeQuality-Off")
+	@runtimeProperty("ModSettings.displayValues.Uncommon", "LootVacuum-Value-UpgradeQuality-Uncommon")
+	@runtimeProperty("ModSettings.displayValues.Rare", "LootVacuum-Value-UpgradeQuality-Rare")
+	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-UpgradeQuality-Epic")
+	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-UpgradeQuality-Legendary")
+	@runtimeProperty("ModSettings.displayValues.Iconic", "LootVacuum-Value-UpgradeQuality-Iconic")
+	public let upgradePrograms: LootVacuumProgramUpgrade = LootVacuumProgramUpgrade.Off;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Convert")
@@ -2015,8 +2037,10 @@ public class LootVacuumConfig {
 			|| EnumInt(this.disassembleCyberware) > 0 || EnumInt(this.disassemblePrograms) > 0;
 	}
 
+	public func TreatsIconicProgramsAsGear() -> Bool = Equals(this.upgradePrograms, LootVacuumProgramUpgrade.Iconic);
+
 	public func CanUpgrade() -> Bool {
-		return EnumInt(this.upgradeWeapons) > 0 || EnumInt(this.upgradeWeaponMods) > 0 || EnumInt(this.upgradeClothing) > 0 || EnumInt(this.upgradeCyberware) > 0;
+		return EnumInt(this.upgradeWeapons) > 0 || EnumInt(this.upgradeWeaponMods) > 0 || EnumInt(this.upgradeClothing) > 0 || EnumInt(this.upgradeCyberware) > 0 || EnumInt(this.upgradePrograms) > 0;
 	}
 
 	public func CanConvert() -> Bool = EnumInt(this.convertDrinks) > 0 || EnumInt(this.convertFood) > 0;
