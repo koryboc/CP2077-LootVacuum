@@ -23,7 +23,7 @@ public class LootVacuumOwned {
 		GameInstance.GetTransactionSystem(stash.GetGame()).GetItemList(stash, items);
 		for item in items {
 			if IsDefined(item) && LootVacuumOwned.IsGear(LootVacuumLooter.GetGroup(item)) {
-				ArrayPush(this.m_stashKeys, LootVacuumUpgrader.FamilyKey(item.GetID()));
+				ArrayPush(this.m_stashKeys, LootVacuumOwned.KeyOf(item.GetID(), LootVacuumLooter.GetGroup(item)));
 				ArrayPush(this.m_stashRanks, LootVacuumLooter.ItemRank(item));
 			}
 		}
@@ -43,10 +43,13 @@ public class LootVacuumOwned {
 		let items: array<wref<gameItemData>>;
 		GameInstance.GetTransactionSystem(player.GetGame()).GetItemList(player, items);
 		for item in items {
-			if IsDefined(item) && LootVacuumOwned.IsUnique(config, LootVacuumLooter.GetGroup(item)) {
-				let id = item.GetID();
-				let movable = !RPGManager.IsItemEquipped(player, id) && !LootVacuumLooter.IsProtected(item);
-				this.Add(LootVacuumUpgrader.FamilyKey(id), id, LootVacuumLooter.ItemRank(item), movable);
+			if IsDefined(item) {
+				let group = LootVacuumLooter.GetGroup(item);
+				if LootVacuumOwned.IsUnique(config, group) {
+					let id = item.GetID();
+					let movable = !RPGManager.IsItemEquipped(player, id) && !LootVacuumLooter.IsProtected(item);
+					this.Add(LootVacuumOwned.KeyOf(id, group), id, LootVacuumLooter.ItemRank(item), movable);
+				}
 			}
 		}
 	}
@@ -149,6 +152,17 @@ public class LootVacuumOwned {
 			default:
 				return false;
 		}
+	}
+
+	public static func KeyOf(id: ItemID, group: LootVacuumItemGroup) -> String {
+		if Equals(group, LootVacuumItemGroup.Weapons) || Equals(group, LootVacuumItemGroup.WeaponMods) {
+			let record = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(id));
+			let name = IsDefined(record) ? LocKeyToString(record.DisplayName()) : "";
+			if StrLen(name) > 0 {
+				return name;
+			}
+		}
+		return LootVacuumUpgrader.FamilyKey(id);
 	}
 
 	public static func Limit(player: ref<PlayerPuppet>, item: wref<gameItemData>, group: LootVacuumItemGroup) -> Int32 {

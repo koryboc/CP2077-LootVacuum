@@ -744,6 +744,9 @@ public class LootVacuumSystem extends ScriptableSystem {
 		}
 		let result = this.m_looter.ApplyRulesToInventory(player, this.m_config, this.IsPanelActive());
 		let report = result.report;
+		if this.IsPanelActive() {
+			this.m_totals.Add(report);
+		}
 		for id in report.seenIDs {
 			ArrayPush(this.m_seenIDs, id);
 		}

@@ -698,7 +698,7 @@ public class LootVacuumLooter {
 		let action = LootVacuumRecycler.Decide(player, config, item, group, expected, true);
 		if !protected && Equals(action, LootVacuumRecycleAction.Keep) && LootVacuumOwned.IsUnique(config, group) {
 			this.m_owned.Ensure(player, config);
-			if this.IsExtra(LootVacuumUpgrader.FamilyKey(id), id, expected, LootVacuumOwned.Limit(player, item, group)) {
+			if this.IsExtra(LootVacuumOwned.KeyOf(id, group), id, expected, LootVacuumOwned.Limit(player, item, group)) {
 				action = LootVacuumRecycler.Decide(player, config, item, group, expected, false);
 				if Equals(action, LootVacuumRecycleAction.Keep) {
 					LootVacuumLooter.PreviewLeave(result, n"LootVacuum-Reason-Owned");
@@ -800,7 +800,7 @@ public class LootVacuumLooter {
 		let key = "";
 		if unique {
 			this.m_owned.Ensure(player, config);
-			key = LootVacuumUpgrader.FamilyKey(id);
+			key = LootVacuumOwned.KeyOf(id, group);
 		}
 		let action = LootVacuumRecycler.Decide(player, config, item, group, expected, true);
 		if unique && Equals(action, LootVacuumRecycleAction.Keep) && this.IsExtra(key, id, expected, LootVacuumOwned.Limit(player, item, group)) {
@@ -840,12 +840,14 @@ public class LootVacuumLooter {
 		result.title = n"LootVacuum-Label-ApplyRules";
 		result.report = new LootVacuumReport();
 		let report = result.report;
+		let changed = new LootVacuumToolResult();
+		let seenOnly = new LootVacuumToolResult();
 		for id in this.InventoryCandidates(transactions) {
 			let item = transactions.GetItemData(player, id);
 			if IsDefined(item) {
 				let group = LootVacuumLooter.GetGroup(item);
 				let unique = LootVacuumOwned.IsUnique(config, group);
-				let key = unique ? LootVacuumUpgrader.FamilyKey(id) : "";
+				let key = unique ? LootVacuumOwned.KeyOf(id, group) : "";
 				if unique {
 					this.m_owned.Remove(id);
 				}
@@ -854,16 +856,33 @@ public class LootVacuumLooter {
 				let upgraded = report.upgraded;
 				let converted = report.converted;
 				let seen = ArraySize(report.seenIDs);
+				let target = Cast<Float>(LootVacuumUpgrader.UpgradeTarget(config, group));
+				let quality = item.GetStatValueByType(gamedataStatType.Quality);
 				this.ApplyRules(transactions, id, group, unique, key, false, report);
 				let changes = LootVacuumLooter.ChangeText(report.sold - sold, report.disassembled - disassembled, report.upgraded - upgraded, report.converted - converted, ArraySize(report.seenIDs) - seen);
+				let failedUpgrade = target > quality && report.upgraded == upgraded;
 				if StrLen(changes) > 0 {
 					result.found += 1;
-					if detailed {
-						result.AddLine(id, changes);
+				}
+				if detailed && failedUpgrade {
+					let after = transactions.GetItemData(player, id);
+					let failed = GetLocalizedTextByKey(n"LootVacuum-Text-RuleUpgradeFailed");
+					failed = StrReplace(failed, "{before}", FloatToStringPrec(quality, 1));
+					failed = StrReplace(failed, "{after}", IsDefined(after) ? FloatToStringPrec(after.GetStatValueByType(gamedataStatType.Quality), 1) : "-");
+					failed = StrReplace(failed, "{target}", FloatToStringPrec(target, 0));
+					result.AddLine(id, StrLen(changes) > 0 ? failed + ", " + changes : failed);
+				} else if detailed && StrLen(changes) > 0 {
+					let onlySeen = report.sold == sold && report.disassembled == disassembled && report.upgraded == upgraded && report.converted == converted;
+					if onlySeen {
+						seenOnly.AddLine(id, changes);
+					} else {
+						changed.AddLine(id, changes);
 					}
 				}
 			}
 		}
+		result.Append(changed);
+		result.Append(seenOnly);
 		return result;
 	}
 
@@ -883,7 +902,7 @@ public class LootVacuumLooter {
 		return ids;
 	}
 
-	private func ApplyRules(transactions: ref<TransactionSystem>, id: ItemID, group: LootVacuumItemGroup, unique: Bool, key: String, readShards: Bool, report: ref<LootVacuumReport>) -> Bool {
+	private func ApplyRules(transactions: ref<TransactionSystem>, id: ItemID, group: LootVacuumItemGroup, unique: Bool, key: String, fromLoot: Bool, report: ref<LootVacuumReport>) -> Bool {
 		let player = this.m_player;
 		let config = this.m_config;
 		let item = transactions.GetItemData(player, id);
@@ -912,10 +931,10 @@ public class LootVacuumLooter {
 			report.upgraded += 1;
 		}
 		let action = IsDefined(taken) ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
-		if unique && IsDefined(taken) && Equals(action, LootVacuumRecycleAction.Keep) && this.m_owned.Count(key, id) >= LootVacuumOwned.Limit(player, taken, group) {
-			if rank > this.m_owned.WorstRank(key, id) {
-				this.ReplaceWorse(transactions, key, id, rank, group, report);
-			} else {
+		if unique && IsDefined(taken) && Equals(action, LootVacuumRecycleAction.Keep) {
+			let limit = LootVacuumOwned.Limit(player, taken, group);
+			this.MakeRoom(transactions, key, id, rank, limit, group, report);
+			if this.IsExtra(key, id, rank, limit) {
 				action = LootVacuumRecycler.Decide(player, config, taken, group, rank, false);
 			}
 		}
@@ -926,7 +945,7 @@ public class LootVacuumLooter {
 		if unique {
 			this.m_owned.Add(key, id, rank, true);
 		}
-		if (readShards && this.ReadShard(id)) || this.ShouldMarkSeen(taken, group) {
+		if (fromLoot && this.ReadShard(id)) || (this.ShouldMarkSeen(taken, group) && (fromLoot || this.IsNew(id))) {
 			this.MarkSeen(id, report);
 		}
 		return true;
@@ -936,17 +955,31 @@ public class LootVacuumLooter {
 		return this.m_owned.Count(key, id) >= limit && rank <= this.m_owned.WorstRank(key, id);
 	}
 
-	private func ReplaceWorse(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>) -> Void {
+	private func MakeRoom(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, limit: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>) -> Void {
+		while this.m_owned.Count(key, id) >= limit {
+			if !this.DisposeWorse(transactions, key, id, rank, group, report) {
+				return;
+			}
+		}
+	}
+
+	private func DisposeWorse(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>) -> Bool {
 		let worse = this.m_owned.WorstMovable(key, id, rank);
-		let data = ItemID.IsValid(worse) ? transactions.GetItemData(this.m_player, worse) : null;
+		if !ItemID.IsValid(worse) {
+			return false;
+		}
+		let data = transactions.GetItemData(this.m_player, worse);
 		if !IsDefined(data) {
-			return;
+			this.m_owned.Remove(worse);
+			return true;
 		}
 		let action = LootVacuumRecycler.Decide(this.m_player, this.m_config, data, group, LootVacuumLooter.ItemRank(data), false);
-		if NotEquals(action, LootVacuumRecycleAction.Keep) {
-			this.Dispose(worse, action, report);
-			this.m_owned.Remove(worse);
+		if Equals(action, LootVacuumRecycleAction.Keep) {
+			return false;
 		}
+		this.Dispose(worse, action, report);
+		this.m_owned.Remove(worse);
+		return true;
 	}
 
 	private func Dispose(id: ItemID, action: LootVacuumRecycleAction, report: ref<LootVacuumReport>) -> Void {
@@ -1060,6 +1093,11 @@ public class LootVacuumLooter {
 			default:
 				return false;
 		}
+	}
+
+	private func IsNew(id: ItemID) -> Bool {
+		let ui = UIScriptableSystem.GetInstance(this.m_player.GetGame());
+		return IsDefined(ui) && ui.IsInventoryItemNew(id);
 	}
 
 	private func MarkSeen(id: ItemID, report: ref<LootVacuumReport>) -> Void {

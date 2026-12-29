@@ -53,6 +53,7 @@ public abstract class LootVacuumUpgrader {
 		if Equals(group, LootVacuumItemGroup.Clothing) {
 			let raise = RPGManager.CreateStatModifier(gamedataStatType.Quality, gameStatModifierType.Additive, Cast<Float>(target) - current);
 			GameInstance.GetStatsSystem(player.GetGame()).AddSavedModifier(item.GetStatsObjectID(), raise);
+			LootVacuumUpgrader.RefreshMenu(player, id);
 			return id;
 		}
 		let sibling = LootVacuumUpgrader.SwapToSibling(player, transactions, item, target, current);
@@ -60,7 +61,15 @@ public abstract class LootVacuumUpgrader {
 			return sibling;
 		}
 		LootVacuumUpgrader.RaiseQuality(player, item, target, current);
+		LootVacuumUpgrader.RefreshMenu(player, id);
 		return id;
+	}
+
+	private static func RefreshMenu(player: ref<PlayerPuppet>, id: ItemID) -> Void {
+		let menu = UIInventoryScriptableSystem.GetInstance(player.GetGame());
+		if IsDefined(menu) {
+			menu.LootVacuumRefreshItem(id);
+		}
 	}
 
 	public static func FamilyKey(id: ItemID) -> String {
@@ -265,4 +274,9 @@ public abstract class LootVacuumUpgrader {
 	private static func IsLowerLetter(char: String) -> Bool = NotEquals(StrUpper(char), char);
 
 	private static func IsUpperLetter(char: String) -> Bool = NotEquals(StrLower(char), char);
+}
+
+@addMethod(UIInventoryScriptableSystem)
+public func LootVacuumRefreshItem(id: ItemID) -> Void {
+	this.RefreshItem(id);
 }
