@@ -18,7 +18,7 @@ public abstract class LootVacuumRecycler {
 				break;
 		}
 		let junk = Equals(group, LootVacuumItemGroup.Junk);
-		let keep = allowKeep && (junk ? config.keepJunk : LootVacuumRecycler.CoversFrom(LootVacuumRecycler.KeepFrom(config, group), rank));
+		let keep = allowKeep && (junk ? config.keepJunk : LootVacuumRecycler.CoversFrom(LootVacuumRecycler.KeepFrom(config, group), rank, RPGManager.IsItemIconic(item)));
 		let disassemble = (junk ? config.disassembleJunk : LootVacuumRecycler.CoversUpTo(LootVacuumRecycler.DisassembleUpTo(config, group), rank)) && RPGManager.CanItemBeDisassembled(player.GetGame(), item);
 		let sell = junk ? config.sellJunk : LootVacuumRecycler.CoversUpTo(LootVacuumRecycler.SellUpTo(config, group), rank);
 		let order = LootVacuumRecycler.RuleOrder(config, group);
@@ -82,14 +82,16 @@ public abstract class LootVacuumRecycler {
 
 	private static func CoversUpTo(upTo: LootVacuumUpTo, rank: Int32) -> Bool = EnumInt(upTo) > 0 && rank < EnumInt(upTo);
 
-	private static func CoversFrom(from: LootVacuumFrom, rank: Int32) -> Bool {
+	private static func CoversFrom(from: Int32, rank: Int32, iconic: Bool) -> Bool {
 		switch from {
-			case LootVacuumFrom.Never:
+			case EnumInt(LootVacuumFrom.Never):
 				return false;
-			case LootVacuumFrom.All:
+			case EnumInt(LootVacuumFrom.All):
 				return true;
+			case EnumInt(LootVacuumProgramFrom.Iconic):
+				return iconic;
 			default:
-				return rank >= EnumInt(from);
+				return rank >= from - 1;
 		}
 	}
 
@@ -113,20 +115,20 @@ public abstract class LootVacuumRecycler {
 		}
 	}
 
-	private static func KeepFrom(config: ref<LootVacuumConfig>, group: LootVacuumItemGroup) -> LootVacuumFrom {
+	private static func KeepFrom(config: ref<LootVacuumConfig>, group: LootVacuumItemGroup) -> Int32 {
 		switch group {
 			case LootVacuumItemGroup.Weapons:
-				return config.keepWeapons;
+				return EnumInt(config.keepWeapons);
 			case LootVacuumItemGroup.WeaponMods:
-				return config.keepWeaponMods;
+				return EnumInt(config.keepWeaponMods);
 			case LootVacuumItemGroup.Clothing:
-				return config.keepClothing;
+				return EnumInt(config.keepClothing);
 			case LootVacuumItemGroup.Cyberware:
-				return config.keepCyberware;
+				return EnumInt(config.keepCyberware);
 			case LootVacuumItemGroup.Programs:
-				return config.keepPrograms;
+				return EnumInt(config.keepPrograms);
 			default:
-				return LootVacuumFrom.Never;
+				return EnumInt(LootVacuumFrom.Never);
 		}
 	}
 

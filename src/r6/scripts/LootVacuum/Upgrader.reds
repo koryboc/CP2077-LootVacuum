@@ -125,7 +125,7 @@ public abstract class LootVacuumUpgrader {
 		return swapped;
 	}
 
-	private static func NewItemID(player: ref<PlayerPuppet>, record: TweakDBID) -> ItemID {
+	public static func NewItemID(player: ref<PlayerPuppet>, record: TweakDBID) -> ItemID {
 		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
 		let id = ItemID.CreateFromSeedWithOffset(record, Cast<Uint32>(RandRange(1, 2147483647)), 0);
 		while transactions.HasItem(player, id) {
@@ -175,7 +175,7 @@ public abstract class LootVacuumUpgrader {
 			let group = IsDefined(record) && IsDefined(record.ItemType()) ? LootVacuumLooter.TypeGroup(record.ItemType().Type()) : LootVacuumItemGroup.Other;
 			let quality = InnerItemData.GetStatValueByType(part, gamedataStatType.Quality);
 			let better = TDBID.None();
-			let mod = Equals(group, LootVacuumItemGroup.WeaponMods) && modTarget > 0 && !ItemModificationSystem.IsBasePart(player, base, slot) && InnerItemData.GetStatValueByType(part, gamedataStatType.IsItemIconic) <= 0.0;
+			let mod = modTarget > 0 && LootVacuumEquipment.IsAttachment(partID) && InnerItemData.GetStatValueByType(part, gamedataStatType.IsItemIconic) <= 0.0;
 			if Equals(group, LootVacuumItemGroup.Programs) && programTarget > 0 && allowSwap {
 				better = LootVacuumUpgrader.FindProgramLevel(ItemID.GetTDBID(partID), programTarget, config.TreatsIconicProgramsAsGear());
 			} else if mod && allowSwap {

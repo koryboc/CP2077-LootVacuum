@@ -153,6 +153,7 @@ public class LootVacuumSystem extends ScriptableSystem {
 		player.RegisterInputListener(this, n"LootVacuum_CleanUp");
 		player.RegisterInputListener(this, n"LootVacuum_QuestFlags");
 		player.RegisterInputListener(this, n"LootVacuum_InventoryRules");
+		player.RegisterInputListener(this, n"LootVacuum_WeaponSkin");
 		player.RegisterInputListener(this, n"LootVacuum_PanelToggle");
 		player.RegisterInputListener(this, n"LootVacuum_PreviousRun");
 		player.RegisterInputListener(this, n"LootVacuum_NextRun");
@@ -396,6 +397,8 @@ public class LootVacuumSystem extends ScriptableSystem {
 			this.RemoveQuestFlags();
 		} else if Equals(name, n"LootVacuum_InventoryRules") && this.m_config.inventoryRulesEnabled {
 			this.ApplyRulesToInventory();
+		} else if Equals(name, n"LootVacuum_WeaponSkin") && this.m_config.weaponSkinEnabled {
+			this.ChangeWeaponSkin();
 		} else if Equals(name, n"LootVacuum_PanelToggle") && this.m_config.panelKeyEnabled {
 			this.TogglePanel();
 		} else if this.IsPanelActive() {
@@ -756,6 +759,25 @@ public class LootVacuumSystem extends ScriptableSystem {
 		this.Schedule(LootVacuumTimerKind.LootedEnd, 2.5);
 		this.m_looter.InvalidateOwned();
 		this.ShowToolResult(result, LootVacuumSystem.InventoryRulesText(result));
+	}
+
+	private func ChangeWeaponSkin() -> Void {
+		let player = GetPlayer(this.GetGameInstance());
+		if !IsDefined(player) || this.IsSuspended() {
+			return;
+		}
+		let result = LootVacuumSkins.Change(player, this.IsPanelActive());
+		let changed = result.found - result.left;
+		this.m_toolResult = result;
+		this.m_dataVersion += 1;
+		if result.found == 0 {
+			this.ShowMessage(GetLocalizedTextByKey(n"LootVacuum-Message-WeaponSkinNone"), SimpleMessageType.Negative);
+		} else if result.left > 0 {
+			this.ShowMessage(StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-WeaponSkinFailed"), "{count}", IntToString(result.left)), SimpleMessageType.Negative);
+		} else {
+			this.ShowMessage(StrReplace(GetLocalizedTextByKey(n"LootVacuum-Message-WeaponSkin"), "{count}", IntToString(changed)), SimpleMessageType.Neutral);
+		}
+		this.RefreshHud();
 	}
 
 	private static func InventoryRulesText(result: ref<LootVacuumToolResult>) -> String {

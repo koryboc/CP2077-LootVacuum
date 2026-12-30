@@ -196,11 +196,21 @@ enum LootVacuumFoodTarget {
 
 enum LootVacuumFrom {
 	Never = 0,
-	Uncommon = 1,
-	Rare = 2,
-	Epic = 3,
-	Legendary = 4,
-	All = 5
+	All = 1,
+	Uncommon = 2,
+	Rare = 3,
+	Epic = 4,
+	Legendary = 5
+}
+
+enum LootVacuumProgramFrom {
+	Never = 0,
+	All = 1,
+	Uncommon = 2,
+	Rare = 3,
+	Epic = 4,
+	Legendary = 5,
+	Iconic = 6
 }
 
 enum LootVacuumRuleOrder {
@@ -338,7 +348,7 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.step", "0.1")
 	@runtimeProperty("ModSettings.min", "0.0")
 	@runtimeProperty("ModSettings.max", "3.0")
-	public let sightOffset: Float = 1.2;
+	public let sightOffset: Float = 1.0;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Vacuum")
@@ -1146,11 +1156,11 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-keepWeapons")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-keepWeapons-Description")
 	@runtimeProperty("ModSettings.displayValues.Never", "LootVacuum-Value-From-Never")
+	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	@runtimeProperty("ModSettings.displayValues.Uncommon", "LootVacuum-Value-From-Uncommon")
 	@runtimeProperty("ModSettings.displayValues.Rare", "LootVacuum-Value-From-Rare")
 	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-From-Epic")
 	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-From-Legendary")
-	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	public let keepWeapons: LootVacuumFrom = LootVacuumFrom.Never;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
@@ -1166,11 +1176,11 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-keepWeaponMods")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-keepWeaponMods-Description")
 	@runtimeProperty("ModSettings.displayValues.Never", "LootVacuum-Value-From-Never")
+	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	@runtimeProperty("ModSettings.displayValues.Uncommon", "LootVacuum-Value-From-Uncommon")
 	@runtimeProperty("ModSettings.displayValues.Rare", "LootVacuum-Value-From-Rare")
 	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-From-Epic")
-	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-From-Legendary")
-	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
+	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-From-OnlyLegendary")
 	public let keepWeaponMods: LootVacuumFrom = LootVacuumFrom.Never;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
@@ -1186,11 +1196,11 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-keepClothing")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-keepClothing-Description")
 	@runtimeProperty("ModSettings.displayValues.Never", "LootVacuum-Value-From-Never")
+	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	@runtimeProperty("ModSettings.displayValues.Uncommon", "LootVacuum-Value-From-Uncommon")
 	@runtimeProperty("ModSettings.displayValues.Rare", "LootVacuum-Value-From-Rare")
 	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-From-Epic")
 	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-From-Legendary")
-	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	public let keepClothing: LootVacuumFrom = LootVacuumFrom.Never;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
@@ -1206,11 +1216,11 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-keepCyberware")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-keepCyberware-Description")
 	@runtimeProperty("ModSettings.displayValues.Never", "LootVacuum-Value-From-Never")
+	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	@runtimeProperty("ModSettings.displayValues.Uncommon", "LootVacuum-Value-From-Uncommon")
 	@runtimeProperty("ModSettings.displayValues.Rare", "LootVacuum-Value-From-Rare")
 	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-From-Epic")
 	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-From-Legendary")
-	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	public let keepCyberware: LootVacuumFrom = LootVacuumFrom.Never;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
@@ -1226,12 +1236,13 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-keepPrograms")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-keepPrograms-Description")
 	@runtimeProperty("ModSettings.displayValues.Never", "LootVacuum-Value-From-Never")
+	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
 	@runtimeProperty("ModSettings.displayValues.Uncommon", "LootVacuum-Value-From-Uncommon")
 	@runtimeProperty("ModSettings.displayValues.Rare", "LootVacuum-Value-From-Rare")
 	@runtimeProperty("ModSettings.displayValues.Epic", "LootVacuum-Value-From-Epic")
 	@runtimeProperty("ModSettings.displayValues.Legendary", "LootVacuum-Value-From-Legendary")
-	@runtimeProperty("ModSettings.displayValues.All", "LootVacuum-Value-From-All")
-	public let keepPrograms: LootVacuumFrom = LootVacuumFrom.Never;
+	@runtimeProperty("ModSettings.displayValues.Iconic", "LootVacuum-Value-From-OnlyIconic")
+	public let keepPrograms: LootVacuumProgramFrom = LootVacuumProgramFrom.Never;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Keep")
@@ -1745,6 +1756,20 @@ public class LootVacuumConfig {
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumInventoryRules")
 	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumInventoryRules-Description")
 	public let lootVacuumInventoryRules: EInputKey = EInputKey.IK_NumPad1;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-weaponSkinEnabled")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-weaponSkinEnabled-Description")
+	public let weaponSkinEnabled: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-InventoryTools")
+	@runtimeProperty("ModSettings.category.order", "21")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-lootVacuumWeaponSkin")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-lootVacuumWeaponSkin-Description")
+	public let lootVacuumWeaponSkin: EInputKey = EInputKey.IK_NumPad2;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-Widget")

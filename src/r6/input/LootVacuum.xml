@@ -6,6 +6,7 @@
 		<action name="LootVacuum_CleanUp" map="LootVacuum_CleanUp_Button" />
 		<action name="LootVacuum_QuestFlags" map="LootVacuum_QuestFlags_Button" />
 		<action name="LootVacuum_InventoryRules" map="LootVacuum_InventoryRules_Button" />
+		<action name="LootVacuum_WeaponSkin" map="LootVacuum_WeaponSkin_Button" />
 		<action name="LootVacuum_PanelToggle" map="LootVacuum_PanelToggle_Button" />
 		<action name="LootVacuum_PreviousRun" map="LootVacuum_PreviousRun_Button" />
 		<action name="LootVacuum_NextRun" map="LootVacuum_NextRun_Button" />
@@ -30,6 +31,9 @@
 	</mapping>
 	<mapping name="LootVacuum_InventoryRules_Button" type="Button">
 		<button id="IK_NumPad1" overridableUI="lootVacuumInventoryRules" />
+	</mapping>
+	<mapping name="LootVacuum_WeaponSkin_Button" type="Button">
+		<button id="IK_NumPad2" overridableUI="lootVacuumWeaponSkin" />
 	</mapping>
 	<mapping name="LootVacuum_PanelToggle_Button" type="Button">
 		<button id="IK_NumSlash" overridableUI="lootVacuumPanelToggle" />

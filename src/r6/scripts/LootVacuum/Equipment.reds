@@ -34,9 +34,19 @@ public abstract class LootVacuumEquipment {
 		return TDBID.IsValid(slot) && LootVacuumEquipment.InstallPart(player, deck, better, slot) && ItemModificationSystem.HasThisShardInstalled(player, deck, better);
 	}
 
+	public static func IsAttachment(part: ItemID) -> Bool {
+		let type = RPGManager.GetItemType(part);
+		return RPGManager.IsWeaponMod(type) || RPGManager.IsScopeAttachment(type) || RPGManager.IsMuzzleAttachment(type);
+	}
+
 	public static func InstallPart(player: ref<PlayerPuppet>, base: ItemID, part: ItemID, slot: TweakDBID) -> Bool {
 		let mods = GameInstance.GetScriptableSystemsContainer(player.GetGame()).Get(n"ItemModificationSystem") as ItemModificationSystem;
 		return IsDefined(mods) && mods.LootVacuumInstallPart(player, base, part, slot);
+	}
+
+	public static func RemovePart(player: ref<PlayerPuppet>, base: ItemID, slot: TweakDBID) -> ItemID {
+		let mods = GameInstance.GetScriptableSystemsContainer(player.GetGame()).Get(n"ItemModificationSystem") as ItemModificationSystem;
+		return IsDefined(mods) ? mods.LootVacuumRemovePart(player, base, slot) : ItemID.None();
 	}
 
 	private static func PartSlot(player: ref<PlayerPuppet>, base: ItemID, part: ItemID) -> TweakDBID {
@@ -61,4 +71,9 @@ public abstract class LootVacuumEquipment {
 @addMethod(ItemModificationSystem)
 public func LootVacuumInstallPart(obj: ref<GameObject>, base: ItemID, part: ItemID, slot: TweakDBID) -> Bool {
 	return this.InstallItemPart(obj, base, part, slot);
+}
+
+@addMethod(ItemModificationSystem)
+public func LootVacuumRemovePart(obj: ref<GameObject>, base: ItemID, slot: TweakDBID) -> ItemID {
+	return this.RemoveItemPart(obj, base, slot, true);
 }
