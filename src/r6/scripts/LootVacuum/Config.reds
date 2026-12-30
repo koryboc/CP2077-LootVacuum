@@ -847,6 +847,13 @@ public class LootVacuumConfig {
 	public let skipHiddenItems: Bool = true;
 
 	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
+	@runtimeProperty("ModSettings.category", "LootVacuum-Category-ItemRules")
+	@runtimeProperty("ModSettings.category.order", "11")
+	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-includeEquipped")
+	@runtimeProperty("ModSettings.description", "LootVacuum-Setting-includeEquipped-Description")
+	public let includeEquipped: Bool = false;
+
+	@runtimeProperty("ModSettings.mod", "LootVacuum-Mod")
 	@runtimeProperty("ModSettings.category", "LootVacuum-Category-MinQuality")
 	@runtimeProperty("ModSettings.category.order", "12")
 	@runtimeProperty("ModSettings.displayName", "LootVacuum-Setting-minQualityWeapons")

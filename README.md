@@ -172,6 +172,7 @@ All settings are found in the game under **Mod Settings > Loot Vacuum**.
 | Vacuum Iconic | Never |
 | Illegal Items | on |
 | Skip Hidden Items | on |
+| Include Equipped Items | off |
 
 | Minimum Quality | Default |
 | --- | --- |

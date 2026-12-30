@@ -106,62 +106,144 @@ public abstract class LootVacuumUpgrader {
 		if ArraySize(used) > 0 {
 			return ItemID.None();
 		}
-		let name = TDBID.ToStringDEBUG(ItemID.GetTDBID(id));
-		let token = LootVacuumUpgrader.FindQualityToken(name);
+		let sibling = LootVacuumUpgrader.FindSibling(ItemID.GetTDBID(id), target, current);
+		return TDBID.IsValid(sibling) ? LootVacuumUpgrader.Swap(player, transactions, item, sibling) : ItemID.None();
+	}
+
+	private static func SwapToProgramLevel(player: ref<PlayerPuppet>, transactions: ref<TransactionSystem>, item: ref<gameItemData>, target: Int32, iconic: Bool) -> ItemID {
+		let level = LootVacuumUpgrader.FindProgramLevel(ItemID.GetTDBID(item.GetID()), target, iconic);
+		return TDBID.IsValid(level) ? LootVacuumUpgrader.Swap(player, transactions, item, level) : ItemID.None();
+	}
+
+	private static func Swap(player: ref<PlayerPuppet>, transactions: ref<TransactionSystem>, item: ref<gameItemData>, record: TweakDBID) -> ItemID {
 		let quantity = item.GetQuantity();
+		let swapped = quantity == 1 ? LootVacuumUpgrader.NewItemID(player, record) : ItemID.FromTDBID(record);
+		if !transactions.GiveItem(player, swapped, quantity) {
+			return ItemID.None();
+		}
+		transactions.RemoveItem(player, item.GetID(), quantity);
+		return swapped;
+	}
+
+	private static func NewItemID(player: ref<PlayerPuppet>, record: TweakDBID) -> ItemID {
+		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
+		let id = ItemID.CreateFromSeedWithOffset(record, Cast<Uint32>(RandRange(1, 2147483647)), 0);
+		while transactions.HasItem(player, id) {
+			id = ItemID.CreateFromSeedWithOffset(record, Cast<Uint32>(RandRange(1, 2147483647)), 0);
+		}
+		return id;
+	}
+
+	public static func UpgradeHeld(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, id: ItemID, minimum: Int32) -> Int32 {
+		let item = GameInstance.GetTransactionSystem(player.GetGame()).GetItemData(player, id);
+		if !IsDefined(item) || LootVacuumLooter.IsProtected(item, config) {
+			return 0;
+		}
+		let upgraded = 0;
+		let rank = LootVacuumLooter.ItemRank(item);
+		let target = Max(LootVacuumUpgrader.UpgradeTarget(config, LootVacuumItemGroup.Weapons), minimum);
+		let current = item.GetStatValueByType(gamedataStatType.Quality);
+		if Cast<Float>(target) > current {
+			LootVacuumUpgrader.RaiseQuality(player, item, target, current);
+			if LootVacuumLooter.ItemRank(item) > rank {
+				upgraded += 1;
+			}
+		}
+		upgraded += LootVacuumUpgrader.UpgradeParts(player, config, id, false);
+		if upgraded > 0 {
+			LootVacuumUpgrader.RefreshMenu(player, id);
+		}
+		return upgraded;
+	}
+
+	public static func UpgradeParts(player: ref<PlayerPuppet>, config: ref<LootVacuumConfig>, base: ItemID, allowSwap: Bool) -> Int32 {
+		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
+		let data = transactions.GetItemData(player, base);
+		if !IsDefined(data) {
+			return 0;
+		}
+		let modTarget = LootVacuumUpgrader.UpgradeTarget(config, LootVacuumItemGroup.WeaponMods);
+		let programTarget = LootVacuumUpgrader.UpgradeTarget(config, LootVacuumItemGroup.Programs);
+		let used: array<TweakDBID>;
+		transactions.GetUsedSlotsOnItem(player, base, used);
+		let upgraded = 0;
+		for slot in used {
+			let part: InnerItemData;
+			data.GetItemPart(part, slot);
+			let partID = InnerItemData.GetItemID(part);
+			let record = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(partID));
+			let group = IsDefined(record) && IsDefined(record.ItemType()) ? LootVacuumLooter.TypeGroup(record.ItemType().Type()) : LootVacuumItemGroup.Other;
+			let quality = InnerItemData.GetStatValueByType(part, gamedataStatType.Quality);
+			let better = TDBID.None();
+			let mod = Equals(group, LootVacuumItemGroup.WeaponMods) && modTarget > 0 && !ItemModificationSystem.IsBasePart(player, base, slot) && InnerItemData.GetStatValueByType(part, gamedataStatType.IsItemIconic) <= 0.0;
+			if Equals(group, LootVacuumItemGroup.Programs) && programTarget > 0 && allowSwap {
+				better = LootVacuumUpgrader.FindProgramLevel(ItemID.GetTDBID(partID), programTarget, config.TreatsIconicProgramsAsGear());
+			} else if mod && allowSwap {
+				better = LootVacuumUpgrader.FindSibling(ItemID.GetTDBID(partID), modTarget, quality);
+			}
+			if TDBID.IsValid(better) {
+				let replacement = LootVacuumUpgrader.NewItemID(player, better);
+				if transactions.GiveItem(player, replacement, 1) && LootVacuumEquipment.InstallPart(player, base, replacement, slot) {
+					if transactions.HasItem(player, partID) {
+						transactions.RemoveItem(player, partID, 1);
+					}
+					upgraded += 1;
+				}
+			} else if mod && Cast<Float>(modTarget) > quality {
+				let raise = RPGManager.CreateStatModifier(gamedataStatType.Quality, gameStatModifierType.Additive, Cast<Float>(modTarget) - quality);
+				GameInstance.GetStatsSystem(player.GetGame()).AddSavedModifier(Cast<StatsObjectID>(partID), raise);
+				upgraded += 1;
+			}
+		}
+		return upgraded;
+	}
+
+	private static func FindSibling(own: TweakDBID, target: Int32, current: Float) -> TweakDBID {
+		let name = TDBID.ToStringDEBUG(own);
+		let token = LootVacuumUpgrader.FindQualityToken(name);
 		while Cast<Float>(target) > current {
 			let word = LootVacuumUpgrader.QualityWord(target);
-			let candidate = ArraySize(token) == 3
-				? StrLeft(name, token[0]) + LootVacuumUpgrader.StyleWord(word, token[2]) + StrMid(name, token[0] + token[1])
-				: name + "_" + word;
-			let record = TDBID.Create(candidate);
-			let sibling = TweakDBInterface.GetItemRecord(record);
-			let quality = IsDefined(sibling) && IsDefined(sibling.Quality()) ? sibling.Quality().Type() : gamedataQuality.Invalid;
-			if NotEquals(record, ItemID.GetTDBID(id)) && NotEquals(quality, gamedataQuality.Iconic) && LootVacuumLooter.QualityRank(quality) >= target {
-				let swapped = ItemID.FromTDBID(record);
-				if transactions.GiveItem(player, swapped, quantity) {
-					transactions.RemoveItem(player, id, quantity);
-					return swapped;
+			let candidates: array<String> = [];
+			if ArraySize(token) == 3 {
+				ArrayPush(candidates, StrLeft(name, token[0]) + LootVacuumUpgrader.StyleWord(word, token[2]) + StrMid(name, token[0] + token[1]));
+			} else {
+				ArrayPush(candidates, name + "_" + word);
+				ArrayPush(candidates, name + "_" + StrLower(word));
+			}
+			for candidate in candidates {
+				let record = TDBID.Create(candidate);
+				let sibling = TweakDBInterface.GetItemRecord(record);
+				let quality = IsDefined(sibling) && IsDefined(sibling.Quality()) ? sibling.Quality().Type() : gamedataQuality.Invalid;
+				if NotEquals(record, own) && NotEquals(quality, gamedataQuality.Iconic) && LootVacuumLooter.QualityRank(quality) >= target {
+					return record;
 				}
 			}
 			target -= 1;
 		}
-		return ItemID.None();
+		return TDBID.None();
 	}
 
-	private static func SwapToProgramLevel(player: ref<PlayerPuppet>, transactions: ref<TransactionSystem>, item: ref<gameItemData>, target: Int32, iconic: Bool) -> ItemID {
-		let id = item.GetID();
-		let own = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(id));
-		let base = LootVacuumUpgrader.ProgramBase(TDBID.ToStringDEBUG(ItemID.GetTDBID(id)));
-		if !IsDefined(own) || target <= 0 || StrLen(base) == 0 {
-			return ItemID.None();
+	private static func FindProgramLevel(own: TweakDBID, target: Int32, iconic: Bool) -> TweakDBID {
+		let ownRecord = TweakDBInterface.GetItemRecord(own);
+		let base = LootVacuumUpgrader.ProgramBase(TDBID.ToStringDEBUG(own));
+		if !IsDefined(ownRecord) || !IsDefined(ownRecord.Quality()) || target <= 0 || StrLen(base) == 0 {
+			return TDBID.None();
 		}
 		let limit = LootVacuumUpgrader.ProgramScore(target, iconic);
-		let best: TweakDBID;
-		let bestScore = LootVacuumUpgrader.ProgramScore(LootVacuumLooter.ItemRank(item), RPGManager.IsItemIconic(item));
-		let current = bestScore;
+		let best = TDBID.None();
+		let bestScore = LootVacuumUpgrader.ProgramScore(LootVacuumLooter.QualityRank(ownRecord.Quality().Type()), LootVacuumUpgrader.IsIconicRecord(ownRecord));
 		for suffix in ["Program", "Lvl0Program", "Lvl1Program", "Lvl2Program", "Lvl3Program", "Lvl4Program", "Lvl4PlusPlusProgram"] {
 			let record = TDBID.Create(base + suffix);
 			let candidate = TweakDBInterface.GetItemRecord(record);
-			if IsDefined(candidate) && IsDefined(candidate.Quality()) && Equals(candidate.DisplayName(), own.DisplayName()) {
-				let rank = LootVacuumLooter.QualityRank(candidate.Quality().Type());
-				let score = LootVacuumUpgrader.ProgramScore(rank, LootVacuumUpgrader.IsIconicRecord(candidate));
+			if IsDefined(candidate) && IsDefined(candidate.Quality()) && Equals(candidate.DisplayName(), ownRecord.DisplayName()) {
+				let score = LootVacuumUpgrader.ProgramScore(LootVacuumLooter.QualityRank(candidate.Quality().Type()), LootVacuumUpgrader.IsIconicRecord(candidate));
 				if score > bestScore && score <= limit {
 					best = record;
 					bestScore = score;
 				}
 			}
 		}
-		if bestScore <= current {
-			return ItemID.None();
-		}
-		let swapped = ItemID.FromTDBID(best);
-		let quantity = item.GetQuantity();
-		if !transactions.GiveItem(player, swapped, quantity) {
-			return ItemID.None();
-		}
-		transactions.RemoveItem(player, id, quantity);
-		return swapped;
+		return best;
 	}
 
 	private static func ProgramScore(rank: Int32, iconic: Bool) -> Int32 = rank * 2 + (iconic ? 1 : 0);

@@ -4,6 +4,7 @@ public class LootVacuumOwned {
 	private let m_ids: array<ItemID>;
 	private let m_ranks: array<Int32>;
 	private let m_movable: array<Bool>;
+	private let m_equipped: array<Bool>;
 	private let m_stashKeys: array<String>;
 	private let m_stashRanks: array<Int32>;
 	private let m_stashKnown: Bool;
@@ -40,6 +41,7 @@ public class LootVacuumOwned {
 		ArrayClear(this.m_ids);
 		ArrayClear(this.m_ranks);
 		ArrayClear(this.m_movable);
+		ArrayClear(this.m_equipped);
 		let items: array<wref<gameItemData>>;
 		GameInstance.GetTransactionSystem(player.GetGame()).GetItemList(player, items);
 		for item in items {
@@ -47,18 +49,55 @@ public class LootVacuumOwned {
 				let group = LootVacuumLooter.GetGroup(item);
 				if LootVacuumOwned.IsUnique(config, group) {
 					let id = item.GetID();
-					let movable = !RPGManager.IsItemEquipped(player, id) && !LootVacuumLooter.IsProtected(item, config);
-					this.Add(LootVacuumOwned.KeyOf(id, group), id, LootVacuumLooter.ItemRank(item), movable);
+					let protected = LootVacuumLooter.IsProtected(item, config);
+					let equipped = LootVacuumEquipment.InUse(player, id);
+					this.Add(LootVacuumOwned.KeyOf(id, group), id, LootVacuumLooter.ItemRank(item), !equipped && !protected, equipped && !protected);
 				}
+			}
+		}
+		if config.includeEquipped && LootVacuumOwned.IsUnique(config, LootVacuumItemGroup.Programs) {
+			this.AddInstalledPrograms(player);
+		}
+	}
+
+	private func AddInstalledPrograms(player: ref<PlayerPuppet>) -> Void {
+		let deck = LootVacuumEquipment.Cyberdeck(player);
+		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
+		let data = ItemID.IsValid(deck) ? transactions.GetItemData(player, deck) : null;
+		if !IsDefined(data) {
+			return;
+		}
+		let used: array<TweakDBID>;
+		transactions.GetUsedSlotsOnItem(player, deck, used);
+		for slot in used {
+			let part: InnerItemData;
+			data.GetItemPart(part, slot);
+			let id = InnerItemData.GetItemID(part);
+			let record = TweakDBInterface.GetItemRecord(ItemID.GetTDBID(id));
+			let isProgram = IsDefined(record) && IsDefined(record.ItemType()) && Equals(record.ItemType().Type(), gamedataItemType.Prt_Program);
+			if isProgram && IsDefined(record.Quality()) && !ArrayContains(this.m_ids, id) {
+				this.Add(LootVacuumOwned.KeyOf(id, LootVacuumItemGroup.Programs), id, LootVacuumLooter.QualityRank(record.Quality().Type()), false, true);
 			}
 		}
 	}
 
-	public func Add(key: String, id: ItemID, rank: Int32, movable: Bool) -> Void {
+	public func Add(key: String, id: ItemID, rank: Int32, movable: Bool, equipped: Bool) -> Void {
 		ArrayPush(this.m_keys, key);
 		ArrayPush(this.m_ids, id);
 		ArrayPush(this.m_ranks, rank);
 		ArrayPush(this.m_movable, movable);
+		ArrayPush(this.m_equipped, equipped);
+	}
+
+	public func SetEquipped(id: ItemID, equipped: Bool) -> Void {
+		let i = 0;
+		while i < ArraySize(this.m_ids) {
+			if Equals(this.m_ids[i], id) {
+				this.m_movable[i] = !equipped;
+				this.m_equipped[i] = equipped;
+			}
+			i += 1;
+		}
 	}
 
 	public func Remove(id: ItemID) -> Void {
@@ -69,6 +108,7 @@ public class LootVacuumOwned {
 				ArrayErase(this.m_ids, i);
 				ArrayErase(this.m_ranks, i);
 				ArrayErase(this.m_movable, i);
+				ArrayErase(this.m_equipped, i);
 			}
 			i -= 1;
 		}
@@ -110,13 +150,34 @@ public class LootVacuumOwned {
 		return worst;
 	}
 
-	public func WorstMovable(key: String, exclude: ItemID, rank: Int32) -> ItemID {
-		let found = ItemID.None();
-		let worst = rank;
+	public func WorstMovable(key: String, exclude: ItemID, rank: Int32) -> ItemID = this.Find(key, exclude, rank, this.m_movable, false);
+
+	public func EqualOrWorseMovable(key: String, exclude: ItemID, rank: Int32) -> ItemID = this.Find(key, exclude, rank + 1, this.m_movable, false);
+
+	public func BestMovableRank(key: String, exclude: ItemID) -> Int32 {
+		let best = -1;
 		let i = 0;
 		while i < ArraySize(this.m_keys) {
-			if this.m_movable[i] && Equals(this.m_keys[i], key) && NotEquals(this.m_ids[i], exclude) && this.m_ranks[i] < worst {
-				worst = this.m_ranks[i];
+			if this.m_movable[i] && Equals(this.m_keys[i], key) && NotEquals(this.m_ids[i], exclude) {
+				best = Max(best, this.m_ranks[i]);
+			}
+			i += 1;
+		}
+		return best;
+	}
+
+	public func WorstEquipped(key: String, exclude: ItemID, rank: Int32) -> ItemID = this.Find(key, exclude, rank, this.m_equipped, false);
+
+	public func BestMovable(key: String, exclude: ItemID, rank: Int32) -> ItemID = this.Find(key, exclude, rank, this.m_movable, true);
+
+	private func Find(key: String, exclude: ItemID, rank: Int32, allowed: array<Bool>, better: Bool) -> ItemID {
+		let found = ItemID.None();
+		let limit = rank;
+		let i = 0;
+		while i < ArraySize(this.m_keys) {
+			let fits = better ? this.m_ranks[i] > limit : this.m_ranks[i] < limit;
+			if allowed[i] && fits && Equals(this.m_keys[i], key) && NotEquals(this.m_ids[i], exclude) {
+				limit = this.m_ranks[i];
 				found = this.m_ids[i];
 			}
 			i += 1;

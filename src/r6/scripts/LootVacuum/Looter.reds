@@ -833,13 +833,19 @@ public class LootVacuumLooter {
 		this.m_config = config;
 		this.m_player = player;
 		this.m_converter.Refresh(config);
-		this.m_owned.Invalidate();
-		this.m_owned.Ensure(player, config);
 		let transactions = GameInstance.GetTransactionSystem(player.GetGame());
 		let result = new LootVacuumToolResult();
 		result.title = n"LootVacuum-Label-ApplyRules";
 		result.report = new LootVacuumReport();
 		let report = result.report;
+		if config.includeEquipped {
+			let deck = LootVacuumEquipment.Cyberdeck(player);
+			if ItemID.IsValid(deck) {
+				report.upgraded += LootVacuumUpgrader.UpgradeParts(player, config, deck, true);
+			}
+		}
+		this.m_owned.Invalidate();
+		this.m_owned.Ensure(player, config);
 		let changed = new LootVacuumToolResult();
 		let seenOnly = new LootVacuumToolResult();
 		for id in this.InventoryCandidates(transactions) {
@@ -856,27 +862,27 @@ public class LootVacuumLooter {
 				let upgraded = report.upgraded;
 				let converted = report.converted;
 				let seen = ArraySize(report.seenIDs);
-				let target = Cast<Float>(LootVacuumUpgrader.UpgradeTarget(config, group));
-				let quality = item.GetStatValueByType(gamedataStatType.Quality);
+				let quality = detailed ? item.GetStatValueByType(gamedataStatType.Quality) : 0.0;
 				this.ApplyRules(transactions, id, group, unique, key, false, report);
-				let changes = LootVacuumLooter.ChangeText(report.sold - sold, report.disassembled - disassembled, report.upgraded - upgraded, report.converted - converted, ArraySize(report.seenIDs) - seen);
-				let failedUpgrade = target > quality && report.upgraded == upgraded;
-				if StrLen(changes) > 0 {
+				let markedSeen = ArraySize(report.seenIDs) - seen;
+				let onlySeen = report.sold == sold && report.disassembled == disassembled && report.upgraded == upgraded && report.converted == converted;
+				if !onlySeen || markedSeen > 0 {
 					result.found += 1;
 				}
-				if detailed && failedUpgrade {
-					let after = transactions.GetItemData(player, id);
-					let failed = GetLocalizedTextByKey(n"LootVacuum-Text-RuleUpgradeFailed");
-					failed = StrReplace(failed, "{before}", FloatToStringPrec(quality, 1));
-					failed = StrReplace(failed, "{after}", IsDefined(after) ? FloatToStringPrec(after.GetStatValueByType(gamedataStatType.Quality), 1) : "-");
-					failed = StrReplace(failed, "{target}", FloatToStringPrec(target, 0));
-					result.AddLine(id, StrLen(changes) > 0 ? failed + ", " + changes : failed);
-				} else if detailed && StrLen(changes) > 0 {
-					let onlySeen = report.sold == sold && report.disassembled == disassembled && report.upgraded == upgraded && report.converted == converted;
-					if onlySeen {
-						seenOnly.AddLine(id, changes);
-					} else {
+				if detailed {
+					let changes = LootVacuumLooter.ChangeText(report.sold - sold, report.disassembled - disassembled, report.upgraded - upgraded, report.converted - converted, markedSeen);
+					let target = Cast<Float>(LootVacuumUpgrader.UpgradeTarget(config, group));
+					if target > quality && report.upgraded == upgraded {
+						let after = transactions.GetItemData(player, id);
+						let failed = GetLocalizedTextByKey(n"LootVacuum-Text-RuleUpgradeFailed");
+						failed = StrReplace(failed, "{before}", FloatToStringPrec(quality, 1));
+						failed = StrReplace(failed, "{after}", IsDefined(after) ? FloatToStringPrec(after.GetStatValueByType(gamedataStatType.Quality), 1) : "-");
+						failed = StrReplace(failed, "{target}", FloatToStringPrec(target, 0));
+						result.AddLine(id, StrLen(changes) > 0 ? failed + ", " + changes : failed);
+					} else if !onlySeen {
 						changed.AddLine(id, changes);
+					} else if markedSeen > 0 {
+						seenOnly.AddLine(id, changes);
 					}
 				}
 			}
@@ -892,14 +898,22 @@ public class LootVacuumLooter {
 		transactions.GetItemList(player, items);
 		let ids: array<ItemID>;
 		for item in items {
-			if IsDefined(item) && item.GetQuantity() > 0 && !LootVacuumLooter.IsProtected(item, this.m_config) && !RPGManager.IsItemEquipped(player, item.GetID()) {
+			if IsDefined(item) && item.GetQuantity() > 0 && !LootVacuumLooter.IsProtected(item, this.m_config) {
 				let group = LootVacuumLooter.GetGroup(item);
-				if NotEquals(group, LootVacuumItemGroup.Money) && !LootVacuumLooter.IsHidden(item, group) {
+				if NotEquals(group, LootVacuumItemGroup.Money) && !LootVacuumLooter.IsHidden(item, group) && this.MayTouch(item.GetID(), group) {
 					ArrayPush(ids, item.GetID());
 				}
 			}
 		}
 		return ids;
+	}
+
+	private func MayTouch(id: ItemID, group: LootVacuumItemGroup) -> Bool {
+		if !LootVacuumEquipment.InUse(this.m_player, id) {
+			return true;
+		}
+		let gear = Equals(group, LootVacuumItemGroup.Weapons) || Equals(group, LootVacuumItemGroup.Clothing);
+		return this.m_config.includeEquipped && gear && RPGManager.IsItemEquipped(this.m_player, id);
 	}
 
 	private func ApplyRules(transactions: ref<TransactionSystem>, id: ItemID, group: LootVacuumItemGroup, unique: Bool, key: String, fromLoot: Bool, report: ref<LootVacuumReport>) -> Bool {
@@ -911,11 +925,20 @@ public class LootVacuumLooter {
 		}
 		let kind = LootVacuumConverter.KindOf(item, group, config);
 		let original = LootVacuumLooter.ItemRank(item);
+		let equipped = LootVacuumEquipment.InUse(player, id);
 		if Equals(group, LootVacuumItemGroup.Weapons) {
 			ArrayPush(report.weaponIDs, id);
 		}
 		let before = id;
-		id = LootVacuumUpgrader.Upgrade(player, config, id, group);
+		let heldWeapon = equipped && Equals(group, LootVacuumItemGroup.Weapons);
+		if heldWeapon {
+			report.upgraded += LootVacuumUpgrader.UpgradeHeld(player, config, id, unique ? this.m_owned.BestMovableRank(key, id) : -1);
+		} else {
+			id = LootVacuumUpgrader.Upgrade(player, config, id, group);
+			if config.includeEquipped && Equals(group, LootVacuumItemGroup.Weapons) {
+				report.upgraded += LootVacuumUpgrader.UpgradeParts(player, config, id, true);
+			}
+		}
 		let swapped = NotEquals(id, before);
 		if Equals(group, LootVacuumItemGroup.Weapons) && !ArrayContains(report.weaponIDs, id) {
 			ArrayPush(report.weaponIDs, id);
@@ -929,14 +952,14 @@ public class LootVacuumLooter {
 		}
 		let taken = transactions.GetItemData(player, id);
 		let rank = IsDefined(taken) ? LootVacuumLooter.ItemRank(taken) : original;
-		if swapped || rank > original {
+		if !heldWeapon && (swapped || rank > original) {
 			report.upgraded += 1;
 		}
-		let action = IsDefined(taken) ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
+		let action = IsDefined(taken) && !equipped ? LootVacuumRecycler.Decide(player, config, taken, group, rank, true) : LootVacuumRecycleAction.Keep;
 		if unique && IsDefined(taken) && Equals(action, LootVacuumRecycleAction.Keep) {
 			let limit = LootVacuumOwned.Limit(player, taken, group);
-			this.MakeRoom(transactions, key, id, rank, limit, group, report);
-			if this.IsExtra(key, id, rank, limit) {
+			this.MakeRoom(transactions, key, id, rank, limit, group, report, heldWeapon);
+			if this.IsExtra(key, id, rank, limit) && !heldWeapon && (!equipped || this.PassSlotTo(key, id, rank, group)) {
 				action = LootVacuumRecycler.Decide(player, config, taken, group, rank, false);
 			}
 		}
@@ -945,7 +968,8 @@ public class LootVacuumLooter {
 			return false;
 		}
 		if unique {
-			this.m_owned.Add(key, id, rank, true);
+			let inUse = LootVacuumEquipment.InUse(player, id);
+			this.m_owned.Add(key, id, rank, !inUse, inUse);
 		}
 		if (fromLoot && this.ReadShard(id)) || (this.ShouldMarkSeen(taken, group) && (fromLoot || this.IsNew(id))) {
 			this.MarkSeen(id, report);
@@ -957,18 +981,18 @@ public class LootVacuumLooter {
 		return this.m_owned.Count(key, id) >= limit && rank <= this.m_owned.WorstRank(key, id);
 	}
 
-	private func MakeRoom(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, limit: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>) -> Void {
+	private func MakeRoom(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, limit: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>, winsTies: Bool) -> Void {
 		while this.m_owned.Count(key, id) >= limit {
-			if !this.DisposeWorse(transactions, key, id, rank, group, report) {
+			if !this.DisposeWorse(transactions, key, id, rank, group, report, winsTies) {
 				return;
 			}
 		}
 	}
 
-	private func DisposeWorse(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>) -> Bool {
-		let worse = this.m_owned.WorstMovable(key, id, rank);
+	private func DisposeWorse(transactions: ref<TransactionSystem>, key: String, id: ItemID, rank: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>, winsTies: Bool) -> Bool {
+		let worse = winsTies ? this.m_owned.EqualOrWorseMovable(key, id, rank) : this.m_owned.WorstMovable(key, id, rank);
 		if !ItemID.IsValid(worse) {
-			return false;
+			return this.ImproveEquipped(key, id, rank, group, report);
 		}
 		let data = transactions.GetItemData(this.m_player, worse);
 		if !IsDefined(data) {
@@ -981,6 +1005,39 @@ public class LootVacuumLooter {
 		}
 		this.Dispose(worse, action, report);
 		this.m_owned.Remove(worse);
+		return true;
+	}
+
+	private func ImproveEquipped(key: String, id: ItemID, rank: Int32, group: LootVacuumItemGroup, report: ref<LootVacuumReport>) -> Bool {
+		let weapon = Equals(group, LootVacuumItemGroup.Weapons);
+		if !this.m_config.includeEquipped || !(weapon || LootVacuumEquipment.CanSwapEquipped(group)) || LootVacuumEquipment.InUse(this.m_player, id) {
+			return false;
+		}
+		let worse = this.m_owned.WorstEquipped(key, id, rank);
+		if !ItemID.IsValid(worse) {
+			return false;
+		}
+		if weapon {
+			report.upgraded += LootVacuumUpgrader.UpgradeHeld(this.m_player, this.m_config, worse, rank);
+			let data = GameInstance.GetTransactionSystem(this.m_player.GetGame()).GetItemData(this.m_player, worse);
+			let reached = IsDefined(data) ? LootVacuumLooter.ItemRank(data) : -1;
+			this.m_owned.Remove(worse);
+			this.m_owned.Add(key, worse, reached, false, true);
+			return reached >= rank;
+		}
+		if !LootVacuumEquipment.Replace(this.m_player, worse, id) {
+			return false;
+		}
+		this.m_owned.SetEquipped(worse, false);
+		return true;
+	}
+
+	private func PassSlotTo(key: String, id: ItemID, rank: Int32, group: LootVacuumItemGroup) -> Bool {
+		let better = this.m_owned.BestMovable(key, id, rank);
+		if !ItemID.IsValid(better) || !LootVacuumEquipment.CanSwapEquipped(group) || !LootVacuumEquipment.Replace(this.m_player, id, better) {
+			return false;
+		}
+		this.m_owned.SetEquipped(better, true);
 		return true;
 	}
 
@@ -1335,7 +1392,12 @@ public class LootVacuumLooter {
 		if item.HasTag(n"Currency") || ItemID.GetTDBID(item.GetID()) == t"Items.money" {
 			return LootVacuumItemGroup.Money;
 		}
-		let type = EnumValueToString("gamedataItemType", Cast<Int64>(EnumInt(item.GetItemType())));
+		let group = LootVacuumLooter.TypeGroup(item.GetItemType());
+		return Equals(group, LootVacuumItemGroup.Food) && item.HasTag(n"Alcohol") ? LootVacuumItemGroup.Alcohol : group;
+	}
+
+	public static func TypeGroup(itemType: gamedataItemType) -> LootVacuumItemGroup {
+		let type = EnumValueToString("gamedataItemType", Cast<Int64>(EnumInt(itemType)));
 		if StrBeginsWith(type, "Wea_") {
 			return LootVacuumItemGroup.Weapons;
 		}
@@ -1361,7 +1423,7 @@ public class LootVacuumLooter {
 			return LootVacuumItemGroup.Ammo;
 		}
 		if Equals(type, "Con_Edible") || Equals(type, "Con_LongLasting") {
-			return item.HasTag(n"Alcohol") ? LootVacuumItemGroup.Alcohol : LootVacuumItemGroup.Food;
+			return LootVacuumItemGroup.Food;
 		}
 		if Equals(type, "Con_Inhaler") || Equals(type, "Con_Injector") {
 			return LootVacuumItemGroup.Healing;
