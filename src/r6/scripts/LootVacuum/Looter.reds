@@ -1323,12 +1323,8 @@ public class LootVacuumLooter {
 	}
 
 	private static func IsQuestShard(player: ref<PlayerPuppet>, id: ItemID) -> Bool {
-		let action = ItemActionsHelper.GetReadAction(id);
-		if !IsDefined(action) || !IsDefined(player) {
-			return false;
-		}
-		let path = ReadAction.GetJournalEntryFromAction(action.GetID());
-		if StrLen(path) == 0 {
+		let path = LootVacuumLooter.ShardEntry(id);
+		if StrLen(path) == 0 || !IsDefined(player) {
 			return false;
 		}
 		let journal = GameInstance.GetJournalManager(player.GetGame());
@@ -1340,6 +1336,20 @@ public class LootVacuumLooter {
 			entry = journal.GetParentEntry(entry);
 		}
 		return false;
+	}
+
+	private static func ShardEntry(id: ItemID) -> String {
+		let read = ItemActionsHelper.GetReadAction(id);
+		if IsDefined(read) {
+			return ReadAction.GetJournalEntryFromAction(read.GetID());
+		}
+		return LootVacuumLooter.EncryptedShardEntry(id);
+	}
+
+	private static func EncryptedShardEntry(id: ItemID) -> String {
+		let crack = ItemActionsHelper.GetCrackAction(id) as CrackAction_Record;
+		let minigame = IsDefined(crack) ? crack.Effector() as TriggerHackingMinigameEffector_Record : null;
+		return IsDefined(minigame) ? minigame.JournalEntry() : "";
 	}
 
 	public static func FindSources(player: ref<PlayerPuppet>, distance: Float) -> array<wref<GameObject>> {
@@ -1391,6 +1401,9 @@ public class LootVacuumLooter {
 		}
 		if item.HasTag(n"Currency") || ItemID.GetTDBID(item.GetID()) == t"Items.money" {
 			return LootVacuumItemGroup.Money;
+		}
+		if StrLen(LootVacuumLooter.EncryptedShardEntry(item.GetID())) > 0 {
+			return LootVacuumItemGroup.Readables;
 		}
 		let group = LootVacuumLooter.TypeGroup(item.GetItemType());
 		return Equals(group, LootVacuumItemGroup.Food) && item.HasTag(n"Alcohol") ? LootVacuumItemGroup.Alcohol : group;
