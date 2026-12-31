@@ -644,12 +644,29 @@ public class LootVacuumLooter {
 			if this.m_config.openContainers && IsDefined(animated) {
 				animated.LootVacuumOpen();
 			}
+			LootVacuumLooter.MarkEmptied(transactions, source);
 			report.items += taken;
 			report.sources += 1;
 			if report.detailed {
 				report.lootedFarthest = MaxF(report.lootedFarthest, Vector4.Distance(source.GetWorldPosition(), player.GetWorldPosition()));
 			}
 		}
+	}
+
+	private static func MarkEmptied(transactions: ref<TransactionSystem>, source: ref<GameObject>) -> Void {
+		let container = source as gameLootContainerBase;
+		if !IsDefined(container) {
+			return;
+		}
+		let remaining: array<wref<gameItemData>>;
+		transactions.GetItemList(source, remaining);
+		for item in remaining {
+			if IsDefined(item) && item.GetQuantity() > 0 {
+				return;
+			}
+		}
+		container.QueueEvent(new OnInventoryEmptyEvent());
+		container.EvaluateMappinsVisualState();
 	}
 
 	private func AcceptItem(item: wref<gameItemData>, group: LootVacuumItemGroup) -> Bool = IsDefined(item) && !IsNameValid(this.ItemReason(item, group));
